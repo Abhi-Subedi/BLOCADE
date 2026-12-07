@@ -1,0 +1,269 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand-indigo: #6366F1;
+  --primary: #494BD6;
+  --on-primary: #FFFFFF;
+  --primary-container: #F2EFFF;
+  --on-primary-container: #2F2EBE;
+  --background: #F7F8FA;
+  --surface: #FFFFFF;
+  --surface-subtle: #F4F5F7;
+  --on-surface: #18181B;
+  --on-surface-muted: #71717A;
+  --border: #E5E7EB;
+  --border-subtle: #F1F2F4;
+  --success: #16A34A;
+  --warning: #D97706;
+  --danger: #DC2626;
+  --on-danger: #FFFFFF;
+}
+
+.dark {
+  color-scheme: dark;
+  --brand-indigo: #6366F1;
+  --primary: #6366F1;
+  --on-primary: #FFFFFF;
+  --primary-container: #232146;
+  --on-primary-container: #C7D2FE;
+  --background: #0F1117;
+  --surface: #181A20;
+  --surface-subtle: #22252E;
+  --on-surface: #F4F4F5;
+  --on-surface-muted: #A1A1AA;
+  --border: #2E323D;
+  --border-subtle: #242731;
+  --success: #22C55E;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --on-danger: #FFFFFF;
+}
+
+@theme inline {
+  --color-brand-indigo: var(--brand-indigo);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-container: var(--primary-container);
+  --color-on-primary-container: var(--on-primary-container);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-on-surface: var(--on-surface);
+  --color-on-surface-muted: var(--on-surface-muted);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-on-danger: var(--on-danger);
+
+  --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--on-surface);
+    font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  [data-density="compact"] main {
+    --density-gap: 0.75rem;
+  }
+
+  [data-density="compact"] article,
+  [data-density="compact"] section > div.rounded-xl {
+    padding: 0.875rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* TipTap Block Editor ProseMirror styles */
+.blocera-editor .ProseMirror {
+  outline: none;
+  min-height: 360px;
+}
+
+.blocera-editor .ProseMirror p.is-editor-empty:first-child::before,
+.blocera-editor .ProseMirror .is-empty::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--on-surface-muted);
+  pointer-events: none;
+  height: 0;
+}
+
+.blocera-editor .ProseMirror h1 {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-top: 1.5rem;
+  margin-bottom: 0.5rem;
+  color: var(--on-surface);
+}
+
+.blocera-editor .ProseMirror h2 {
+  font-size: 1.125rem;
+  line-height: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 1.25rem;
+  margin-bottom: 0.375rem;
+  color: var(--on-surface);
+}
+
+.blocera-editor .ProseMirror h3 {
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.25rem;
+  color: var(--on-surface);
+}
+
+.blocera-editor .ProseMirror p {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  margin-bottom: 0.5rem;
+  color: var(--on-surface);
+}
+
+.blocera-editor .ProseMirror ul:not([data-type="taskList"]) {
+  list-style-type: disc;
+  padding-left: 1.35rem;
+  margin: 0.5rem 0;
+}
+
+.blocera-editor .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.35rem;
+  margin: 0.5rem 0;
+}
+
+.blocera-editor .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding: 0;
+  margin: 0.625rem 0;
+}
+
+.blocera-editor .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.625rem;
+  margin-bottom: 0.375rem;
+}
+
+.blocera-editor .ProseMirror ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-top: 0.25rem;
+  user-select: none;
+}
+
+.blocera-editor .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: var(--primary);
+  cursor: pointer;
+}
+
+.blocera-editor .ProseMirror ul[data-type="taskList"] li[data-checked="true"] > div > p {
+  text-decoration: line-through;
+  color: var(--on-surface-muted);
+}
+
+.blocera-editor .ProseMirror blockquote {
+  padding: 0.5rem 1rem;
+  margin: 0.75rem 0;
+  border-radius: 0.5rem;
+  background-color: var(--surface-subtle);
+  border: 1px solid var(--border);
+  font-style: italic;
+  color: var(--on-surface-muted);
+}
+
+.blocera-editor .ProseMirror pre {
+  background-color: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.875rem 1rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  overflow-x: auto;
+  margin: 0.75rem 0;
+}
+
+.blocera-editor .ProseMirror code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background-color: var(--surface-subtle);
+  padding: 0.125rem 0.35rem;
+  border-radius: 0.25rem;
+}
+
+.blocera-editor .ProseMirror pre code {
+  background: transparent;
+  padding: 0;
+}
+
+.blocera-editor .ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.25rem 0;
+}
+
+.blocera-editor .ProseMirror table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.875rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.blocera-editor .ProseMirror th,
+.blocera-editor .ProseMirror td {
+  border: 1px solid var(--border);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  font-size: 0.875rem;
+  min-width: 80px;
+}
+
+.blocera-editor .ProseMirror th {
+  background-color: var(--background);
+  font-weight: 600;
+}
+
+.blocera-editor .ProseMirror img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border);
+  margin: 0.75rem 0;
+}
+
+.blocera-editor .ProseMirror mark {
+  background-color: #FEF08A;
+  color: #18181B;
+  padding: 0.05rem 0.2rem;
+  border-radius: 0.2rem;
+}

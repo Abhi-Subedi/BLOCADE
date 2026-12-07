@@ -1,0 +1,6 @@
+{
+  "name": "Blocera",
+  "description": "Think Clearly. Organize Everything. A modern block-based note-taking and knowledge-management workspace.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

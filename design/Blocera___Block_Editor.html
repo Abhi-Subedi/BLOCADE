@@ -1,0 +1,1070 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Electromagnetism — Blocera</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84567faec5d416ca===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#6366F1',
+        'primary': '#494BD6',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2EFFF',
+        'on-primary-container': '#2F2EBE',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F4F5F7',
+        'on-surface': '#18181B',
+        'on-surface-muted': '#71717A',
+        'border': '#E5E7EB',
+        'border-subtle': '#F1F2F4',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style id="blocera-theme-styles">
+    html.dark { color-scheme: dark; }
+    html.dark body,
+    html.dark .bg-background { background-color: #0F1117 !important; color: #F4F4F5 !important; }
+    html.dark .bg-surface { background-color: #181A20 !important; }
+    html.dark .bg-surface-subtle { background-color: #22252E !important; }
+    html.dark .bg-primary-container { background-color: #232146 !important; }
+    html.dark .text-on-surface { color: #F4F4F5 !important; }
+    html.dark .text-on-surface-muted { color: #A1A1AA !important; }
+    html.dark .text-on-primary-container { color: #C7D2FE !important; }
+    html.dark .border-border { border-color: #2E323D !important; }
+    html.dark .border-border-subtle { border-color: #242731 !important; }
+    html.dark .divide-border-subtle > :not([hidden]) ~ :not([hidden]) { border-color: #242731 !important; }
+    html.dark .hover\:bg-surface-subtle:hover { background-color: #22252E !important; }
+    html.dark .focus\:bg-surface:focus { background-color: #181A20 !important; }
+    html.dark .placeholder\:text-on-surface-muted::placeholder { color: #A1A1AA !important; }
+  </style>
+  <script>
+    (function () {
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        var btn = document.getElementById('theme-toggle-btn');
+        var moon = document.getElementById('theme-icon-moon');
+        var sun = document.getElementById('theme-icon-sun');
+        if (btn) { btn.setAttribute('aria-pressed', dark ? 'true' : 'false'); btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
+        if (moon) moon.classList.toggle('hidden', dark);
+        if (sun) sun.classList.toggle('hidden', !dark);
+      }
+      try {
+        var saved = localStorage.getItem('blocera-theme');
+        if (saved === 'dark') applyTheme(true);
+      } catch (e) {}
+      window.setBloceraTheme = function (mode) {
+        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        applyTheme(dark);
+        try { localStorage.setItem('blocera-theme', mode); } catch (e) {}
+      };
+      window.toggleBloceraTheme = function () {
+        var isDark = !document.documentElement.classList.contains('dark');
+        window.setBloceraTheme(isDark ? 'dark' : 'light');
+      };
+      document.addEventListener('DOMContentLoaded', function () {
+        applyTheme(document.documentElement.classList.contains('dark'));
+      });
+    })();
+  </script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Mobile / Tablet Drawer Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-on-surface/20 hidden lg:hidden" aria-hidden="true"></div>
+
+  <div class="min-h-screen flex w-full">
+
+    <!-- LEFT SIDEBAR (256px desktop, collapsible on desktop & drawer on tablet/mobile) -->
+    <aside id="app-sidebar" aria-label="Primary Workspace Navigation" class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-surface border-r border-border flex flex-col justify-between min-h-screen transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-14 px-gutter-md flex items-center justify-between border-b border-border-subtle">
+          <a href="../home-dashboard/HomeDashboard.html" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo rounded">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="26" height="26" rx="7" fill="#6366F1"></rect>
+              <rect x="6" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="14" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF" fill-opacity="0.72"></rect>
+              <rect x="6" y="14" width="14" height="6" rx="1.5" fill="#FFFFFF"></rect>
+            </svg>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Blocera</span>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="px-3 pt-4 pb-2" aria-label="Main Navigation">
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="../home-dashboard/HomeDashboard.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Home</span>
+              </a>
+            </li>
+            <li>
+              <a href="../all-pages/AllPages.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="files" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">All Pages</span>
+              </a>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Recent</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="star" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md">Favorites</span>
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">2</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Shared With Me</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Workspaces & Notebooks Section -->
+        <div class="px-3 pt-5 pb-3">
+          <div class="px-2.5 mb-2 flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Workspaces</span>
+          </div>
+
+          <div class="mb-1">
+            <div class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-md text-on-surface">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <i data-lucide="layers" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                </span>
+                <span data-design-text-token="label-md" class="truncate">Personal Workspace</span>
+              </span>
+            </div>
+
+            <div class="mt-1 pl-3 flex flex-col gap-0.5">
+              <ul class="flex flex-col gap-0.5">
+                <li>
+                  <a href="../notebook-detail/NotebookDetail.html" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-md text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="label-md" class="truncate">University</span>
+                    </span>
+                  </a>
+                  <ul class="mt-0.5 pl-4 flex flex-col gap-0.5 border-l border-border ml-3">
+                    <li>
+                      <a href="../folder-detail/FolderDetail.html" class="w-full flex items-center justify-between px-2.5 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                        <span class="flex items-center gap-2 min-w-0">
+                          <i data-lucide="atom" class="w-3.5 h-3.5 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                          <span data-design-text-token="label-sm" class="truncate">Physics</span>
+                        </span>
+                      </a>
+                      <ul class="mt-0.5 pl-3 flex flex-col gap-0.5 border-l border-border ml-2">
+                        <li>
+                          <a href="#electromagnetism" aria-current="page" class="w-full flex items-center gap-2 px-2 py-1 rounded font-label text-label-sm bg-primary-container text-on-primary-container">
+                            <i data-lucide="file-text" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                            <span data-design-text-token="label-sm" class="truncate">Electromagnetism</span>
+                          </a>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="code-2" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">Development</span>
+                    </span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="video" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">Content Creation</span>
+                    </span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Sidebar -->
+      <div class="px-3 pb-3 pt-2 border-t border-border-subtle flex flex-col gap-1">
+        <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-md">Settings</span>
+        </button>
+        <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+          <i data-lucide="help-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-md">Help &amp; Support</span>
+        </button>
+
+        <div class="mt-2 pt-2 border-t border-border-subtle flex items-center gap-2.5 px-2 py-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change">
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Abhinandan" class="w-8 h-8 rounded-full overflow-hidden border border-border bg-surface-subtle shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSji0vq13KX52HQ5xqqxLHhHScEZ_YAr__3Pvlcj_C8Md0CneuHeZRg9byMkJPw-qUgm7Rd8KIaYBSCqCmOfjSVCrIakFu9Om0nUG6XMIWYjMIOqOxmXhD3I8ZupBT7tB2vM-uo8V6b849yThO2KmAiuB9aBFEoFvQbxXul59iJvCzGUOqD2Tp1yC3V2HUJkj5NjA3L-vrKvBeVCzNGd_TwdvrUqlGp9lLniW3DstHqYtefjEqjGPOfD1Zbw" alt="Abhinandan" class="w-full h-full object-cover" data-stitch-original-src="7aec08ffa409983a===../../images/avatar_abhinandan.jpg">
+          </div>
+          <div class="min-w-0 flex-1">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Abhinandan</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted truncate">Pro Workspace</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN EDITOR AREA + CONTEXTUAL PANEL -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen bg-surface">
+
+      <!-- EDITOR TOP BAR -->
+      <header class="sticky top-0 z-20 h-14 bg-surface border-b border-border px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-3">
+        <!-- Left: Sidebar Toggle, Back, Breadcrumb -->
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="toggle-sidebar-btn" type="button" aria-label="Toggle sidebar" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="panel-left" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <a href="../folder-detail/FolderDetail.html" aria-label="Back to Physics folder" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="arrow-left" class="w-4 h-4" aria-hidden="true"></i>
+          </a>
+          <nav aria-label="Breadcrumb" class="hidden md:flex items-center gap-1.5 min-w-0">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted truncate">Workspace</span>
+            <span class="text-on-surface-muted" aria-hidden="true">/</span>
+            <a href="../notebook-detail/NotebookDetail.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted hover:text-on-surface truncate">University</a>
+            <span class="text-on-surface-muted" aria-hidden="true">/</span>
+            <a href="../folder-detail/FolderDetail.html" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted hover:text-on-surface truncate">Physics</a>
+            <span class="text-on-surface-muted" aria-hidden="true">/</span>
+            <span id="topbar-doc-title" data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface truncate">Electromagnetism</span>
+          </nav>
+        </div>
+
+        <!-- Center: Document Title (mobile/tablet or quick indicator) -->
+        <div class="hidden xl:flex items-center justify-center min-w-0">
+          <span id="center-doc-title" data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Electromagnetism</span>
+        </div>
+
+        <!-- Right: Save Status, Undo/Redo, Share, Theme Toggle, Context Panel, More, Avatar -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to dark mode" aria-pressed="false" onclick="window.toggleBloceraTheme &amp;&amp; window.toggleBloceraTheme()" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change ease-state-change">
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4" aria-hidden="true"></i>
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden" aria-hidden="true"></i>
+          </button>
+          <!-- Save Status -->
+          <button id="save-status-btn" type="button" title="Click to cycle save state" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-on-surface-muted hover:bg-surface-subtle transition-colors duration-state-change">
+            <i id="save-status-icon" data-lucide="check-circle-2" class="w-3.5 h-3.5 text-success" aria-hidden="true"></i>
+            <span id="save-status-text" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">All changes saved</span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-0.5 border-l border-border-subtle pl-1.5">
+            <button id="undo-btn" type="button" aria-label="Undo (Ctrl+Z)" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+              <i data-lucide="undo-2" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+            <button id="redo-btn" type="button" aria-label="Redo (Ctrl+Shift+Z)" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+              <i data-lucide="redo-2" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+          </div>
+
+          <button id="share-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <span data-design-text-token="label-sm">Share</span>
+          </button>
+
+          <button id="toggle-context-panel-btn" type="button" aria-label="Toggle document panel" aria-expanded="false" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="panel-right" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+
+          <div class="relative">
+            <button id="editor-more-btn" type="button" aria-label="More document options" aria-expanded="false" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+              <i data-lucide="more-horizontal" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+
+            <!-- Editor More Actions Menu -->
+            <div id="editor-more-menu" class="hidden absolute right-0 top-10 z-30 w-52 rounded-lg bg-surface border border-border shadow-md py-1" role="menu">
+              <button id="open-shortcuts-btn" type="button" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                <i data-lucide="keyboard" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                Keyboard shortcuts
+              </button>
+              <button type="button" id="toggle-empty-doc-btn" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                <i data-lucide="file-plus" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                New blank document
+              </button>
+              <button type="button" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                <i data-lucide="download" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                Export Markdown
+              </button>
+            </div>
+          </div>
+
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Abhinandan" class="w-8 h-8 rounded-full overflow-hidden border border-border bg-surface-subtle shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSji0vq13KX52HQ5xqqxLHhHScEZ_YAr__3Pvlcj_C8Md0CneuHeZRg9byMkJPw-qUgm7Rd8KIaYBSCqCmOfjSVCrIakFu9Om0nUG6XMIWYjMIOqOxmXhD3I8ZupBT7tB2vM-uo8V6b849yThO2KmAiuB9aBFEoFvQbxXul59iJvCzGUOqD2Tp1yC3V2HUJkj5NjA3L-vrKvBeVCzNGd_TwdvrUqlGp9lLniW3DstHqYtefjEqjGPOfD1Zbw" alt="Abhinandan" class="w-full h-full object-cover" data-stitch-original-src="7aec08ffa409983a===../../images/avatar_abhinandan.jpg">
+          </div>
+        </div>
+      </header>
+
+      <!-- EDITOR WORKSPACE SPLIT: CENTER CANVAS + OPTIONAL RIGHT CONTEXTUAL PANEL -->
+      <div class="flex-1 flex min-w-0 relative">
+
+        <!-- CENTRAL DOCUMENT EDITING CANVAS -->
+        <main class="flex-1 min-w-0 px-gutter-md sm:px-gutter-xl py-gutter-xl overflow-y-auto">
+          <div class="max-w-3xl mx-auto">
+
+            <!-- DOCUMENT HEADER -->
+            <header class="mb-8 group">
+              <!-- Subtle Hover Controls -->
+              <div class="flex flex-wrap items-center gap-3 mb-3 text-on-surface-muted">
+                <button type="button" class="inline-flex items-center gap-1.5 px-2 py-1 rounded hover:bg-surface-subtle hover:text-on-surface font-body text-body-sm transition-colors duration-state-change">
+                  <i data-lucide="smile" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Change icon</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-1.5 px-2 py-1 rounded hover:bg-surface-subtle hover:text-on-surface font-body text-body-sm transition-colors duration-state-change">
+                  <i data-lucide="image" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Add cover</span>
+                </button>
+                <button type="button" class="inline-flex items-center gap-1.5 px-2 py-1 rounded hover:bg-surface-subtle hover:text-on-surface font-body text-body-sm transition-colors duration-state-change">
+                  <i data-lucide="align-left" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Edit description</span>
+                </button>
+              </div>
+
+              <!-- Document Icon + Large Editable Title -->
+              <div class="flex items-center gap-3">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary-container text-on-primary-container shrink-0">
+                  <i data-lucide="file-text" class="w-5 h-5" aria-hidden="true"></i>
+                </span>
+                <h1 id="doc-title-editable" contenteditable="true" spellcheck="true" aria-label="Document title" class="font-headline text-headline-lg text-on-surface focus:outline-none rounded px-1 -mx-1 focus:bg-background">Electromagnetism</h1>
+              </div>
+
+              <!-- Subtitle -->
+              <p contenteditable="true" spellcheck="true" aria-label="Document subtitle" class="mt-2 font-body text-body-md text-on-surface-muted focus:outline-none rounded px-1 -mx-1 focus:bg-background">
+                Understanding electric and magnetic fields.
+              </p>
+
+              <!-- Metadata + Tags -->
+              <div class="mt-4 pt-3 border-t border-border-subtle flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-on-surface-muted">
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Last edited just now</span>
+                  <span aria-hidden="true">·</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">By Abhinandan</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span data-design-text-token="label-sm" class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Physics</span>
+                  <span data-design-text-token="label-sm" class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Electricity</span>
+                  <button type="button" aria-label="Add tag" class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-dashed border-border font-label text-label-sm text-on-surface-muted hover:text-on-surface hover:border-on-surface-muted">
+                    <i data-lucide="plus" class="w-3 h-3" aria-hidden="true"></i>
+                    <span>Tag</span>
+                  </button>
+                </div>
+              </div>
+            </header>
+
+            <!-- BLOCK EDITING CANVAS -->
+            <div id="blocks-container" class="flex flex-col gap-1.5 relative">
+
+              <!-- Block 1: Intro Paragraph -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b1" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <p contenteditable="true" class="flex-1 min-w-0 font-body text-body-md text-on-surface leading-relaxed focus:outline-none">
+                  <strong class="font-semibold">Electromagnetism</strong> describes the relationship between electric charges, electric fields, and magnetic fields.
+                </p>
+              </div>
+
+              <!-- Block 2: Heading 1 -->
+              <div class="editor-block group relative flex items-start gap-1.5 pt-4 pb-1 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b2" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1.5 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <h2 contenteditable="true" class="flex-1 min-w-0 font-title text-title-lg text-on-surface focus:outline-none">
+                  1. Electric Field
+                </h2>
+              </div>
+
+              <!-- Block 3: Paragraph -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b3" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <p contenteditable="true" class="flex-1 min-w-0 font-body text-body-md text-on-surface leading-relaxed focus:outline-none">
+                  An electric field is a region around a charged particle where another charge experiences an electric force.
+                </p>
+              </div>
+
+              <!-- Block 4: Callout + Equation Block -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1.5 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b4" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-3 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="flex-1 min-w-0 p-gutter-md rounded-lg bg-primary-container/40 border border-border flex items-start gap-3">
+                  <i data-lucide="lightbulb" class="w-4 h-4 text-brand-indigo shrink-0 mt-0.5" aria-hidden="true"></i>
+                  <div class="min-w-0 flex-1">
+                    <p contenteditable="true" class="font-label text-label-sm text-on-primary-container focus:outline-none">Important formula</p>
+                    <div contenteditable="true" class="mt-1.5 px-3 py-2 rounded bg-surface border border-border font-mono text-body-md text-on-surface focus:outline-none">
+                      E = F / q
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Block 5: Heading 2 -->
+              <div class="editor-block group relative flex items-start gap-1.5 pt-4 pb-1 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b5" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <h3 contenteditable="true" class="flex-1 min-w-0 font-title text-title-sm text-on-surface focus:outline-none">
+                  2. Magnetic Field
+                </h3>
+              </div>
+
+              <!-- Block 6: Paragraph -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b6" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <p contenteditable="true" class="flex-1 min-w-0 font-body text-body-md text-on-surface leading-relaxed focus:outline-none">
+                  A magnetic field is the region around a magnet or moving electric charge where magnetic forces can be observed.
+                </p>
+              </div>
+
+              <!-- Block 7: Heading 3 -->
+              <div class="editor-block group relative flex items-start gap-1.5 pt-4 pb-1 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b7" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <h3 contenteditable="true" class="flex-1 min-w-0 font-title text-title-sm text-on-surface focus:outline-none">
+                  3. Electromagnetic Induction
+                </h3>
+              </div>
+
+              <!-- Block 8: Paragraph -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b8" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <p contenteditable="true" class="flex-1 min-w-0 font-body text-body-md text-on-surface leading-relaxed focus:outline-none">
+                  Electromagnetic induction is the production of an electromotive force when the magnetic flux linked with a circuit changes.
+                </p>
+              </div>
+
+              <!-- Block 9: Key Points Bulleted List -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1.5 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b9" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p contenteditable="true" class="font-label text-label-md text-on-surface mb-1 focus:outline-none">Key points</p>
+                  <ul class="list-disc pl-5 space-y-1 font-body text-body-md text-on-surface">
+                    <li contenteditable="true" class="focus:outline-none">A changing magnetic flux induces an EMF.</li>
+                    <li contenteditable="true" class="focus:outline-none">The induced current opposes the change producing it.</li>
+                    <li contenteditable="true" class="focus:outline-none">This principle is used in electric generators.</li>
+                  </ul>
+                </div>
+              </div>
+
+              <!-- Block 10: Quote Block -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1.5 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b10" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <blockquote contenteditable="true" class="flex-1 min-w-0 pl-4 border-l-2 border-brand-indigo font-body text-body-md italic text-on-surface-muted focus:outline-none">
+                  &#34;The induced electromotive force in any closed circuit is equal to the negative of the time rate of change of the magnetic flux enclosed by the circuit.&#34;
+                </blockquote>
+              </div>
+
+              <!-- Block 11: Checklist Block -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1.5 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b11" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="flex-1 min-w-0 space-y-1.5">
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" checked class="w-4 h-4 rounded-sm border-border text-primary focus:ring-brand-indigo">
+                    <span contenteditable="true" class="font-body text-body-md text-on-surface-muted line-through focus:outline-none">Review Gauss&#39;s law in differential form</span>
+                  </label>
+                  <label class="flex items-center gap-2.5 cursor-pointer">
+                    <input type="checkbox" class="w-4 h-4 rounded-sm border-border text-primary focus:ring-brand-indigo">
+                    <span contenteditable="true" class="font-body text-body-md text-on-surface focus:outline-none">Solve Faraday&#39;s induction practice problems</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Block 12: Table Block -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-2 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b12" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-2 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="flex-1 min-w-0 overflow-x-auto rounded-lg border border-border">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-background border-b border-border">
+                        <th class="px-3 py-2 font-label text-label-sm text-on-surface">Quantity</th>
+                        <th class="px-3 py-2 font-label text-label-sm text-on-surface">Symbol</th>
+                        <th class="px-3 py-2 font-label text-label-sm text-on-surface">SI Unit</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle">
+                      <tr>
+                        <td contenteditable="true" class="px-3 py-2 font-body text-body-sm text-on-surface focus:outline-none">Electric Field</td>
+                        <td contenteditable="true" class="px-3 py-2 font-mono text-body-sm text-on-surface focus:outline-none">E</td>
+                        <td contenteditable="true" class="px-3 py-2 font-body text-body-sm text-on-surface-muted focus:outline-none">N/C (or V/m)</td>
+                      </tr>
+                      <tr>
+                        <td contenteditable="true" class="px-3 py-2 font-body text-body-sm text-on-surface focus:outline-none">Magnetic Flux</td>
+                        <td contenteditable="true" class="px-3 py-2 font-mono text-body-sm text-on-surface focus:outline-none">Φ</td>
+                        <td contenteditable="true" class="px-3 py-2 font-body text-body-sm text-on-surface-muted focus:outline-none">Weber (Wb)</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- Block 13: Code Block -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-2 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b13" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-2 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div class="flex-1 min-w-0 rounded-lg bg-background border border-border p-3 font-mono text-body-sm text-on-surface overflow-x-auto">
+                  <div class="flex items-center justify-between mb-2 text-on-surface-muted">
+                    <span class="font-label text-label-sm">python</span>
+                    <button type="button" class="font-label text-label-sm hover:text-on-surface">Copy</button>
+                  </div>
+                  <pre contenteditable="true" class="focus:outline-none leading-relaxed">def electric_field(force: float, charge: float) -&gt; float:
+    return force / charge</pre>
+                </div>
+              </div>
+
+              <!-- Block 14: Divider -->
+              <div class="editor-block group relative flex items-center gap-1.5 py-2 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b14" draggable="true">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" class="add-block-trigger p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Insert block below">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="block-drag-handle p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle cursor-grab" aria-label="Block options">
+                    <i data-lucide="grip-vertical" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <hr class="flex-1 border-border">
+              </div>
+
+              <!-- Block 15: Empty Block with Slash Command Prompt -->
+              <div class="editor-block group relative flex items-start gap-1.5 py-1.5 px-2 -mx-2 rounded hover:bg-background/80 transition-colors duration-state-change" data-block-id="b15">
+                <div class="block-gutter opacity-0 group-hover:opacity-100 flex items-center gap-0.5 pt-1 shrink-0 transition-opacity duration-state-change">
+                  <button type="button" id="open-slash-btn" class="p-0.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle" aria-label="Open block menu">
+                    <i data-lucide="plus" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+                <div id="slash-input-block" contenteditable="true" data-placeholder="Type &#39;/&#39; for commands..." class="flex-1 min-w-0 font-body text-body-md text-on-surface focus:outline-none empty:before:content-[attr(data-placeholder)] empty:before:text-on-surface-muted"></div>
+              </div>
+
+            </div>
+          </div>
+        </main>
+
+        <!-- OPTIONAL RIGHT CONTEXTUAL PANEL (Closed by default) -->
+        <aside id="context-panel" aria-label="Document Context" class="hidden w-72 shrink-0 border-l border-border bg-background flex-col">
+          <div class="px-4 pt-3 border-b border-border bg-surface flex items-center gap-4">
+            <button type="button" data-panel-tab="outline" class="panel-tab pb-2.5 border-b-2 border-brand-indigo font-label text-label-sm text-on-primary-container">Outline</button>
+            <button type="button" data-panel-tab="comments" class="panel-tab pb-2.5 border-b-2 border-transparent font-label text-label-sm text-on-surface-muted hover:text-on-surface">Comments</button>
+            <button type="button" data-panel-tab="details" class="panel-tab pb-2.5 border-b-2 border-transparent font-label text-label-sm text-on-surface-muted hover:text-on-surface">Details</button>
+          </div>
+
+          <div class="p-4 flex-1 overflow-y-auto">
+            <!-- Outline Tab -->
+            <div id="panel-outline" class="flex flex-col gap-2">
+              <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider mb-1">Headings</p>
+              <a href="#b2" class="px-2 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface-subtle">1. Electric Field</a>
+              <a href="#b5" class="px-2 py-1 pl-4 rounded font-body text-body-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface">2. Magnetic Field</a>
+              <a href="#b7" class="px-2 py-1 pl-4 rounded font-body text-body-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface">3. Electromagnetic Induction</a>
+              <a href="#b9" class="px-2 py-1 pl-4 rounded font-body text-body-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface">Key points</a>
+            </div>
+
+            <!-- Comments Tab -->
+            <div id="panel-comments" class="hidden flex-col gap-3">
+              <div class="p-3 rounded-lg bg-surface border border-border">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-label text-label-sm text-on-surface">Priya Nair</span>
+                  <span class="font-body text-body-sm text-on-surface-muted">1h ago</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted">Could we add Lenz&#39;s law sign convention examples under section 3?</p>
+              </div>
+              <form id="comment-form" class="flex flex-col gap-2">
+                <textarea id="comment-input" rows="2" placeholder="Add a comment..." class="w-full px-3 py-2 rounded bg-surface border border-border font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none"></textarea>
+                <button type="submit" class="self-end px-3 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container">Post</button>
+              </form>
+            </div>
+
+            <!-- Details Tab -->
+            <div id="panel-details" class="hidden flex-col gap-3">
+              <div class="flex justify-between py-1.5 border-b border-border-subtle">
+                <span class="font-body text-body-sm text-on-surface-muted">Created</span>
+                <span class="font-label text-label-sm text-on-surface">Oct 14, 2026</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-border-subtle">
+                <span class="font-body text-body-sm text-on-surface-muted">Last edited</span>
+                <span class="font-label text-label-sm text-on-surface">Just now</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-border-subtle">
+                <span class="font-body text-body-sm text-on-surface-muted">Owner</span>
+                <span class="font-label text-label-sm text-on-surface">Abhinandan</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-border-subtle">
+                <span class="font-body text-body-sm text-on-surface-muted">Notebook</span>
+                <span class="font-label text-label-sm text-on-surface">University</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-border-subtle">
+                <span class="font-body text-body-sm text-on-surface-muted">Folder</span>
+                <span class="font-label text-label-sm text-on-surface">Physics</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="font-body text-body-sm text-on-surface-muted">Word count</span>
+                <span class="font-label text-label-sm text-on-surface tabular-nums">142 words</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING TEXT FORMATTING TOOLBAR (Appears on text selection) -->
+  <div id="floating-format-toolbar" class="fixed z-40 hidden items-center gap-0.5 px-1.5 py-1 rounded-lg bg-surface border border-border shadow-md" role="toolbar" aria-label="Text formatting">
+    <button type="button" data-cmd="bold" aria-label="Bold" class="p-1.5 rounded text-on-surface hover:bg-surface-subtle font-semibold text-body-sm">B</button>
+    <button type="button" data-cmd="italic" aria-label="Italic" class="p-1.5 rounded text-on-surface hover:bg-surface-subtle italic text-body-sm">I</button>
+    <button type="button" data-cmd="underline" aria-label="Underline" class="p-1.5 rounded text-on-surface hover:bg-surface-subtle underline text-body-sm">U</button>
+    <button type="button" data-cmd="strikeThrough" aria-label="Strikethrough" class="p-1.5 rounded text-on-surface hover:bg-surface-subtle line-through text-body-sm">S</button>
+    <div class="w-px h-4 bg-border mx-1"></div>
+    <button type="button" data-cmd="hiliteColor" aria-label="Highlight" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+      <i data-lucide="highlighter" class="w-3.5 h-3.5" aria-hidden="true"></i>
+    </button>
+    <button type="button" data-cmd="createLink" aria-label="Insert link" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+      <i data-lucide="link" class="w-3.5 h-3.5" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <!-- SLASH COMMAND MENU -->
+  <div id="slash-menu" class="fixed z-40 hidden w-72 rounded-lg bg-surface border border-border shadow-md overflow-hidden" role="listbox" aria-label="Insert block">
+    <div class="p-2 border-b border-border-subtle">
+      <input id="slash-filter-input" type="text" placeholder="Filter blocks..." class="w-full px-2.5 py-1.5 rounded bg-background border border-border font-body text-body-sm text-on-surface placeholder:text-on-surface-muted focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+    </div>
+    <div id="slash-items-list" class="max-h-64 overflow-y-auto p-1">
+      <!-- Populated dynamically -->
+    </div>
+  </div>
+
+  <!-- BLOCK OPTIONS MENU -->
+  <div id="block-options-menu" class="fixed z-40 hidden w-48 rounded-lg bg-surface border border-border shadow-md py-1" role="menu">
+    <button type="button" data-block-action="duplicate" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="copy" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Duplicate
+    </button>
+    <button type="button" data-block-action="move-up" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="arrow-up" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Move up
+    </button>
+    <button type="button" data-block-action="move-down" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="arrow-down" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Move down
+    </button>
+    <button type="button" data-block-action="copy-link" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="link" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Copy link to block
+    </button>
+    <div class="my-1 border-t border-border-subtle"></div>
+    <button type="button" data-block-action="delete" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-danger hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>Delete
+    </button>
+  </div>
+
+  <!-- KEYBOARD SHORTCUTS MODAL -->
+  <div id="shortcuts-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/30 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+    <div class="w-full max-w-md rounded-lg bg-surface border border-border shadow-md p-gutter-lg">
+      <div class="flex items-center justify-between mb-4">
+        <h2 id="shortcuts-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Keyboard Shortcuts</h2>
+        <button id="close-shortcuts-btn" type="button" aria-label="Close" class="p-1 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="divide-y divide-border-subtle">
+        <div class="py-2 flex items-center justify-between"><span class="font-body text-body-sm text-on-surface">Bold</span><kbd class="px-2 py-0.5 rounded-sm bg-background border border-border font-mono text-label-sm">Ctrl + B</kbd></div>
+        <div class="py-2 flex items-center justify-between"><span class="font-body text-body-sm text-on-surface">Italic</span><kbd class="px-2 py-0.5 rounded-sm bg-background border border-border font-mono text-label-sm">Ctrl + I</kbd></div>
+        <div class="py-2 flex items-center justify-between"><span class="font-body text-body-sm text-on-surface">Insert link</span><kbd class="px-2 py-0.5 rounded-sm bg-background border border-border font-mono text-label-sm">Ctrl + K</kbd></div>
+        <div class="py-2 flex items-center justify-between"><span class="font-body text-body-sm text-on-surface">Undo</span><kbd class="px-2 py-0.5 rounded-sm bg-background border border-border font-mono text-label-sm">Ctrl + Z</kbd></div>
+        <div class="py-2 flex items-center justify-between"><span class="font-body text-body-sm text-on-surface">Redo</span><kbd class="px-2 py-0.5 rounded-sm bg-background border border-border font-mono text-label-sm">Ctrl + Shift + Z</kbd></div>
+        <div class="py-2 flex items-center justify-between"><span class="font-body text-body-sm text-on-surface">Open block menu</span><kbd class="px-2 py-0.5 rounded-sm bg-background border border-border font-mono text-label-sm">/</kbd></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slashCommands = [
+        { type: 'text', label: 'Text', desc: 'Plain writing paragraph', icon: 'type' },
+        { type: 'h1', label: 'Heading 1', desc: 'Large section heading', icon: 'heading-1' },
+        { type: 'h2', label: 'Heading 2', desc: 'Medium subsection heading', icon: 'heading-2' },
+        { type: 'h3', label: 'Heading 3', desc: 'Small topic heading', icon: 'heading-3' },
+        { type: 'ul', label: 'Bulleted list', desc: 'Simple bulleted items', icon: 'list' },
+        { type: 'ol', label: 'Numbered list', desc: 'Ordered step-by-step list', icon: 'list-ordered' },
+        { type: 'todo', label: 'Checklist', desc: 'Track tasks with checkboxes', icon: 'check-square' },
+        { type: 'quote', label: 'Quote', desc: 'Capture a citation or excerpt', icon: 'quote' },
+        { type: 'divider', label: 'Divider', desc: 'Visual horizontal separator', icon: 'minus' },
+        { type: 'code', label: 'Code', desc: 'Monospace snippet block', icon: 'code-2' },
+        { type: 'image', label: 'Image', desc: 'Upload or embed a diagram', icon: 'image' },
+        { type: 'table', label: 'Table', desc: 'Structured rows and columns', icon: 'table' },
+        { type: 'callout', label: 'Callout', desc: 'Highlight key takeaways', icon: 'lightbulb' },
+        { type: 'equation', label: 'Equation', desc: 'Mathematical formula block', icon: 'sigma' }
+      ];
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // Sidebar Collapse / Drawer
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('toggle-sidebar-btn').addEventListener('click', () => {
+        if (window.innerWidth >= 1024) {
+          sidebar.classList.toggle('lg:hidden');
+        } else {
+          sidebar.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        }
+      });
+      function closeMobileSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
+      backdrop.addEventListener('click', closeMobileSidebar);
+
+      // Right Contextual Panel
+      const contextPanel = document.getElementById('context-panel');
+      const toggleContextBtn = document.getElementById('toggle-context-panel-btn');
+      toggleContextBtn.addEventListener('click', () => {
+        const isHidden = contextPanel.classList.contains('hidden');
+        contextPanel.classList.toggle('hidden', !isHidden);
+        contextPanel.classList.toggle('flex', isHidden);
+        toggleContextBtn.setAttribute('aria-expanded', String(isHidden));
+      });
+
+      document.querySelectorAll('.panel-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const t = tab.getAttribute('data-panel-tab');
+          document.querySelectorAll('.panel-tab').forEach((el) => {
+            const active = el.getAttribute('data-panel-tab') === t;
+            el.classList.toggle('border-brand-indigo', active);
+            el.classList.toggle('text-on-primary-container', active);
+            el.classList.toggle('border-transparent', !active);
+            el.classList.toggle('text-on-surface-muted', !active);
+          });
+          document.getElementById('panel-outline').classList.toggle('hidden', t !== 'outline');
+          document.getElementById('panel-comments').classList.toggle('hidden', t !== 'comments');
+          document.getElementById('panel-comments').classList.toggle('flex', t === 'comments');
+          document.getElementById('panel-details').classList.toggle('hidden', t !== 'details');
+          document.getElementById('panel-details').classList.toggle('flex', t === 'details');
+        });
+      });
+
+      // Save Status Indicator
+      const saveStatusBtn = document.getElementById('save-status-btn');
+      const saveStatusText = document.getElementById('save-status-text');
+      const saveStatusIcon = document.getElementById('save-status-icon');
+      let saveStateIdx = 0;
+      const saveStates = [
+        { text: 'All changes saved', icon: 'check-circle-2', color: 'text-success' },
+        { text: 'Saving...', icon: 'loader-2', color: 'text-brand-indigo' },
+        { text: 'Offline · changes pending', icon: 'wifi-off', color: 'text-warning' }
+      ];
+      function applySaveState(idx) {
+        const s = saveStates[idx];
+        saveStatusText.textContent = s.text;
+        saveStatusIcon.setAttribute('data-lucide', s.icon);
+        saveStatusIcon.className = `w-3.5 h-3.5 ${s.color}`;
+        refreshIcons();
+      }
+      saveStatusBtn.addEventListener('click', () => {
+        saveStateIdx = (saveStateIdx + 1) % saveStates.length;
+        applySaveState(saveStateIdx);
+      });
+
+      // Sync Title & Autosave feedback on edit
+      const titleEditable = document.getElementById('doc-title-editable');
+      let saveTimer = null;
+      document.getElementById('blocks-container').addEventListener('input', () => {
+        applySaveState(1);
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => applySaveState(0), 700);
+      });
+      titleEditable.addEventListener('input', () => {
+        const val = titleEditable.textContent.trim() || 'Untitled';
+        document.getElementById('topbar-doc-title').textContent = val;
+        document.getElementById('center-doc-title').textContent = val;
+      });
+
+      // Slash Command Menu
+      const slashMenu = document.getElementById('slash-menu');
+      const slashFilterInput = document.getElementById('slash-filter-input');
+      const slashItemsList = document.getElementById('slash-items-list');
+      const slashInputBlock = document.getElementById('slash-input-block');
+
+      function renderSlashItems(q = '') {
+        const query = q.trim().toLowerCase();
+        const items = slashCommands.filter((c) => c.label.toLowerCase().includes(query) || c.desc.toLowerCase().includes(query));
+        slashItemsList.innerHTML = '';
+        items.forEach((item, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('data-slash-type', item.type);
+          btn.className = `w-full text-left px-2.5 py-2 rounded flex items-center gap-2.5 transition-colors duration-state-change ${
+            idx === 0 ? 'bg-primary-container/50 text-on-surface' : 'hover:bg-surface-subtle text-on-surface'
+          }`;
+          btn.innerHTML = `
+            <span class="w-7 h-7 rounded bg-surface border border-border flex items-center justify-center text-on-surface-muted shrink-0">
+              <i data-lucide="${item.icon}" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <p class="font-label text-label-sm text-on-surface">${item.label}</p>
+              <p class="font-body text-body-sm text-on-surface-muted truncate">${item.desc}</p>
+            </div>
+          `;
+          slashItemsList.appendChild(btn);
+        });
+        refreshIcons();
+      }
+
+      function openSlashMenu(anchorEl) {
+        const rect = anchorEl.getBoundingClientRect();
+        slashMenu.style.left = `${Math.min(rect.left, window.innerWidth - 300)}px`;
+        slashMenu.style.top = `${Math.min(rect.bottom + 6, window.innerHeight - 340)}px`;
+        slashMenu.classList.remove('hidden');
+        slashFilterInput.value = '';
+        renderSlashItems('');
+        slashFilterInput.focus();
+      }
+
+      slashInputBlock.addEventListener('keyup', (e) => {
+        if (e.key === '/' || slashInputBlock.textContent.trim() === '/') {
+          openSlashMenu(slashInputBlock);
+        }
+      });
+      document.getElementById('open-slash-btn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        openSlashMenu(slashInputBlock);
+      });
+      slashFilterInput.addEventListener('input', (e) => renderSlashItems(e.target.value));
+      slashItemsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-slash-type]');
+        if (!btn) return;
+        slashMenu.classList.add('hidden');
+        slashInputBlock.textContent = '';
+        slashInputBlock.focus();
+      });
+
+      // Floating Text Formatting Toolbar on Selection
+      const formatToolbar = document.getElementById('floating-format-toolbar');
+      document.addEventListener('mouseup', () => {
+        const sel = window.getSelection();
+        if (!sel || sel.isCollapsed || !sel.toString().trim()) {
+          formatToolbar.classList.add('hidden');
+          formatToolbar.classList.remove('flex');
+          return;
+        }
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        if (rect.width > 0) {
+          formatToolbar.style.left = `${Math.max(16, Math.min(rect.left, window.innerWidth - 280))}px`;
+          formatToolbar.style.top = `${Math.max(64, rect.top - 44)}px`;
+          formatToolbar.classList.remove('hidden');
+          formatToolbar.classList.add('flex');
+        }
+      });
+      formatToolbar.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cmd]');
+        if (!btn) return;
+        document.execCommand(btn.getAttribute('data-cmd'), false, null);
+      });
+
+      // Block Options Menu
+      const blockOptionsMenu = document.getElementById('block-options-menu');
+      let activeBlockEl = null;
+      document.getElementById('blocks-container').addEventListener('click', (e) => {
+        const handle = e.target.closest('.block-drag-handle');
+        if (!handle) return;
+        e.stopPropagation();
+        activeBlockEl = handle.closest('.editor-block');
+        const rect = handle.getBoundingClientRect();
+        blockOptionsMenu.style.left = `${rect.left}px`;
+        blockOptionsMenu.style.top = `${rect.bottom + 4}px`;
+        blockOptionsMenu.classList.toggle('hidden');
+      });
+      blockOptionsMenu.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-block-action]');
+        if (!btn || !activeBlockEl) return;
+        const act = btn.getAttribute('data-block-action');
+        if (act === 'delete') activeBlockEl.remove();
+        else if (act === 'duplicate') activeBlockEl.parentNode.insertBefore(activeBlockEl.cloneNode(true), activeBlockEl.nextSibling);
+        blockOptionsMenu.classList.add('hidden');
+        refreshIcons();
+      });
+
+      // More Menu & Shortcuts Modal
+      const moreBtn = document.getElementById('editor-more-btn');
+      const moreMenu = document.getElementById('editor-more-menu');
+      const shortcutsModal = document.getElementById('shortcuts-modal');
+      moreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        moreMenu.classList.toggle('hidden');
+      });
+      document.getElementById('open-shortcuts-btn').addEventListener('click', () => {
+        moreMenu.classList.add('hidden');
+        shortcutsModal.classList.remove('hidden');
+        shortcutsModal.classList.add('flex');
+      });
+      document.getElementById('close-shortcuts-btn').addEventListener('click', () => {
+        shortcutsModal.classList.add('hidden');
+        shortcutsModal.classList.remove('flex');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!e.target.closest('#slash-menu') && !e.target.closest('#open-slash-btn')) slashMenu.classList.add('hidden');
+        if (!e.target.closest('#block-options-menu')) blockOptionsMenu.classList.add('hidden');
+        if (!e.target.closest('#editor-more-menu')) moreMenu.classList.add('hidden');
+      });
+
+      refreshIcons();
+    })();
+  </script>
+
+
+</body></html>

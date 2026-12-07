@@ -1,0 +1,1138 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics — University — Blocera</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84567faec5d416ca===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#6366F1',
+        'primary': '#494BD6',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2EFFF',
+        'on-primary-container': '#2F2EBE',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F4F5F7',
+        'on-surface': '#18181B',
+        'on-surface-muted': '#71717A',
+        'border': '#E5E7EB',
+        'border-subtle': '#F1F2F4',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style id="blocera-theme-styles">
+    html.dark { color-scheme: dark; }
+    html.dark body,
+    html.dark .bg-background { background-color: #0F1117 !important; color: #F4F4F5 !important; }
+    html.dark .bg-surface { background-color: #181A20 !important; }
+    html.dark .bg-surface-subtle { background-color: #22252E !important; }
+    html.dark .bg-primary-container { background-color: #232146 !important; }
+    html.dark .text-on-surface { color: #F4F4F5 !important; }
+    html.dark .text-on-surface-muted { color: #A1A1AA !important; }
+    html.dark .text-on-primary-container { color: #C7D2FE !important; }
+    html.dark .border-border { border-color: #2E323D !important; }
+    html.dark .border-border-subtle { border-color: #242731 !important; }
+    html.dark .divide-border-subtle > :not([hidden]) ~ :not([hidden]) { border-color: #242731 !important; }
+    html.dark .hover\:bg-surface-subtle:hover { background-color: #22252E !important; }
+    html.dark .focus\:bg-surface:focus { background-color: #181A20 !important; }
+    html.dark .placeholder\:text-on-surface-muted::placeholder { color: #A1A1AA !important; }
+  </style>
+  <script>
+    (function () {
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        var btn = document.getElementById('theme-toggle-btn');
+        var moon = document.getElementById('theme-icon-moon');
+        var sun = document.getElementById('theme-icon-sun');
+        if (btn) { btn.setAttribute('aria-pressed', dark ? 'true' : 'false'); btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
+        if (moon) moon.classList.toggle('hidden', dark);
+        if (sun) sun.classList.toggle('hidden', !dark);
+      }
+      try {
+        var saved = localStorage.getItem('blocera-theme');
+        if (saved === 'dark') applyTheme(true);
+      } catch (e) {}
+      window.setBloceraTheme = function (mode) {
+        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        applyTheme(dark);
+        try { localStorage.setItem('blocera-theme', mode); } catch (e) {}
+      };
+      window.toggleBloceraTheme = function () {
+        var isDark = !document.documentElement.classList.contains('dark');
+        window.setBloceraTheme(isDark ? 'dark' : 'light');
+      };
+      document.addEventListener('DOMContentLoaded', function () {
+        applyTheme(document.documentElement.classList.contains('dark'));
+      });
+    })();
+  </script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Mobile / Tablet Drawer Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-on-surface/20 hidden lg:hidden" aria-hidden="true"></div>
+
+  <div class="min-h-screen flex w-full">
+
+    <!-- LEFT SIDEBAR (256px desktop, collapsible/drawer on tablet & mobile — matches Pages 01–03) -->
+    <aside id="app-sidebar" aria-label="Primary Workspace Navigation" class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-surface border-r border-border flex flex-col justify-between min-h-screen transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-14 px-gutter-md flex items-center justify-between border-b border-border-subtle">
+          <a href="../home-dashboard/HomeDashboard.html" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo rounded">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="26" height="26" rx="7" fill="#6366F1"></rect>
+              <rect x="6" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="14" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF" fill-opacity="0.72"></rect>
+              <rect x="6" y="14" width="14" height="6" rx="1.5" fill="#FFFFFF"></rect>
+            </svg>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Blocera</span>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="px-3 pt-4 pb-2" aria-label="Main Navigation">
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="../home-dashboard/HomeDashboard.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Home</span>
+              </a>
+            </li>
+            <li>
+              <a href="../all-pages/AllPages.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="files" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">All Pages</span>
+              </a>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Recent</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="star" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md">Favorites</span>
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">2</span>
+              </button>
+            </li>
+            <li>
+              <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Shared With Me</span>
+              </button>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Workspaces & Notebooks Section -->
+        <div class="px-3 pt-5 pb-3">
+          <div class="px-2.5 mb-2 flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Workspaces</span>
+          </div>
+
+          <div class="mb-1">
+            <button id="workspace-toggle-btn" type="button" aria-expanded="true" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-md text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <i data-lucide="layers" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                </span>
+                <span data-design-text-token="label-md" class="truncate">Personal Workspace</span>
+              </span>
+              <i id="workspace-chevron" data-lucide="chevron-down" class="w-3.5 h-3.5 text-on-surface-muted shrink-0 transition-transform duration-state-change" aria-hidden="true"></i>
+            </button>
+
+            <div id="notebooks-container" class="mt-1 pl-3 flex flex-col gap-0.5">
+              <ul id="notebook-list" class="flex flex-col gap-0.5">
+                <!-- University (Expanded with Physics highlighted) -->
+                <li>
+                  <a href="../notebook-detail/NotebookDetail.html" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-md text-on-surface bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="label-md" class="truncate">University</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface tabular-nums">18</span>
+                  </a>
+                  <!-- Nested Folders under University -->
+                  <ul class="mt-0.5 pl-4 flex flex-col gap-0.5 border-l border-border ml-3">
+                    <li>
+                      <a href="#physics" aria-current="page" class="w-full flex items-center justify-between px-2.5 py-1 rounded font-label text-label-sm bg-primary-container text-on-primary-container transition-colors duration-state-change">
+                        <span class="flex items-center gap-2 min-w-0">
+                          <i data-lucide="atom" class="w-3.5 h-3.5 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                          <span data-design-text-token="label-sm" class="truncate">Physics</span>
+                        </span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container tabular-nums">6</span>
+                      </a>
+                    </li>
+                    <li>
+                      <button type="button" class="w-full flex items-center justify-between px-2.5 py-1 rounded font-body text-body-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                        <span class="flex items-center gap-2 min-w-0">
+                          <i data-lucide="calculator" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                          <span data-design-text-token="body-sm" class="truncate">Mathematics</span>
+                        </span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">5</span>
+                      </button>
+                    </li>
+                    <li>
+                      <button type="button" class="w-full flex items-center justify-between px-2.5 py-1 rounded font-body text-body-sm text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change">
+                        <span class="flex items-center gap-2 min-w-0">
+                          <i data-lucide="code-2" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                          <span data-design-text-token="body-sm" class="truncate">Computer Science</span>
+                        </span>
+                        <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">4</span>
+                      </button>
+                    </li>
+                  </ul>
+                </li>
+                <li>
+                  <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="code-2" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">Development</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">12</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="video" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">Content Creation</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">6</span>
+                  </button>
+                </li>
+              </ul>
+
+              <button type="button" class="mt-1 w-full flex items-center gap-2 px-2.5 py-1.5 rounded font-label text-label-sm text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change ease-state-change">
+                <i data-lucide="plus" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-sm">Add Notebook</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Sidebar: Settings, Help & Support, User Profile -->
+      <div class="px-3 pb-3 pt-2 border-t border-border-subtle flex flex-col gap-1">
+        <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-md">Settings</span>
+        </button>
+        <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <i data-lucide="help-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-md">Help &amp; Support</span>
+        </button>
+
+        <div class="mt-2 pt-2 border-t border-border-subtle flex items-center gap-2.5 px-2 py-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change">
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Abhinandan" class="w-8 h-8 rounded-full overflow-hidden border border-border bg-surface-subtle shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSji0vq13KX52HQ5xqqxLHhHScEZ_YAr__3Pvlcj_C8Md0CneuHeZRg9byMkJPw-qUgm7Rd8KIaYBSCqCmOfjSVCrIakFu9Om0nUG6XMIWYjMIOqOxmXhD3I8ZupBT7tB2vM-uo8V6b849yThO2KmAiuB9aBFEoFvQbxXul59iJvCzGUOqD2Tp1yC3V2HUJkj5NjA3L-vrKvBeVCzNGd_TwdvrUqlGp9lLniW3DstHqYtefjEqjGPOfD1Zbw" alt="Abhinandan" class="w-full h-full object-cover" data-stitch-original-src="7aec08ffa409983a===../../images/avatar_abhinandan.jpg">
+          </div>
+          <div class="min-w-0 flex-1">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Abhinandan</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted truncate">Pro Workspace</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT SHELL -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+      <!-- TOP HEADER -->
+      <header class="sticky top-0 z-20 h-14 bg-surface border-b border-border px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 min-w-0">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted truncate hidden sm:inline">Workspace</span>
+            <span class="text-on-surface-muted hidden sm:inline" aria-hidden="true">/</span>
+            <a href="../notebook-detail/NotebookDetail.html" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted hover:text-on-surface truncate hidden sm:inline">University</a>
+            <span class="text-on-surface-muted hidden sm:inline" aria-hidden="true">/</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Physics</span>
+          </nav>
+        </div>
+
+        <div class="flex-1 max-w-md">
+          <form id="global-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full">
+            <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+            <input id="global-search-input" type="search" aria-label="Search anything" placeholder="Search anything..." class="w-full pl-9 pr-16 py-1.5 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none transition-colors duration-state-change ease-state-change">
+            <kbd class="hidden sm:inline-flex absolute right-2.5 items-center px-1.5 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface-muted pointer-events-none">
+              <span data-design-text-token="label-sm">Ctrl + K</span>
+            </kbd>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to dark mode" aria-pressed="false" onclick="window.toggleBloceraTheme &amp;&amp; window.toggleBloceraTheme()" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change ease-state-change">
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4" aria-hidden="true"></i>
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden" aria-hidden="true"></i>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change ease-state-change">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-indigo" aria-hidden="true"></span>
+          </button>
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Abhinandan" class="w-8 h-8 rounded-full overflow-hidden border border-border bg-surface-subtle shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSji0vq13KX52HQ5xqqxLHhHScEZ_YAr__3Pvlcj_C8Md0CneuHeZRg9byMkJPw-qUgm7Rd8KIaYBSCqCmOfjSVCrIakFu9Om0nUG6XMIWYjMIOqOxmXhD3I8ZupBT7tB2vM-uo8V6b849yThO2KmAiuB9aBFEoFvQbxXul59iJvCzGUOqD2Tp1yC3V2HUJkj5NjA3L-vrKvBeVCzNGd_TwdvrUqlGp9lLniW3DstHqYtefjEqjGPOfD1Zbw" alt="Abhinandan" class="w-full h-full object-cover" data-stitch-original-src="7aec08ffa409983a===../../images/avatar_abhinandan.jpg">
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN WORKSPACE AREA -->
+      <main class="flex-1 min-w-0 px-gutter-md py-gutter-lg lg:px-gutter-xl lg:py-gutter-xl">
+        <div class="max-w-5xl mx-auto flex flex-col gap-gutter-lg">
+
+          <!-- FOLDER HEADER -->
+          <section aria-labelledby="folder-title" class="flex flex-col md:flex-row md:items-start justify-between gap-gutter-md">
+            <div class="flex items-start gap-gutter-md min-w-0">
+              <div class="w-12 h-12 rounded-lg bg-primary-container text-on-primary-container border border-border flex items-center justify-center shrink-0 mt-0.5">
+                <i data-lucide="atom" class="w-6 h-6" aria-hidden="true"></i>
+              </div>
+              <div class="min-w-0">
+                <h1 id="folder-title" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+                  Physics
+                </h1>
+                <p id="folder-description" data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted text-pretty">
+                  Mechanics, electricity, magnetism, optics, and modern physics.
+                </p>
+                <div class="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-on-surface-muted">
+                  <span id="header-page-count" data-design-text-token="body-sm" class="font-body text-body-sm tabular-nums">6 pages</span>
+                  <span aria-hidden="true">·</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">
+                    Parent notebook: <a href="../notebook-detail/NotebookDetail.html" class="text-on-surface hover:text-primary font-medium">University</a>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm">Last edited: 12 minutes ago</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right-Side Actions -->
+            <div class="relative flex flex-wrap items-center gap-gutter-sm shrink-0">
+              <button id="share-folder-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-gutter-sm rounded bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change">
+                <i data-lucide="share-2" class="w-4 h-4 text-on-surface-muted" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Share</span>
+              </button>
+
+              <div class="relative">
+                <button id="folder-more-btn" data-component-id="button-icon-outlined" data-component-type="button" data-component-variant="secondary" type="button" aria-label="Folder options" aria-expanded="false" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface border border-border text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change">
+                  <i data-lucide="more-horizontal" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+
+                <!-- Folder Context Menu (9 actions) -->
+                <div id="folder-actions-menu" class="hidden absolute right-0 top-11 z-30 w-52 rounded-lg bg-surface border border-border shadow-md py-1" role="menu" aria-label="Folder actions">
+                  <button type="button" data-folder-action="rename" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    Rename folder
+                  </button>
+                  <button type="button" data-folder-action="icon" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="smile" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    Change icon
+                  </button>
+                  <button type="button" data-folder-action="color" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="palette" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    Change color
+                  </button>
+                  <button type="button" data-folder-action="description" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="align-left" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    Edit description
+                  </button>
+                  <div class="my-1 border-t border-border-subtle"></div>
+                  <button type="button" data-folder-action="move" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="folder-input" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    Move folder
+                  </button>
+                  <button type="button" data-folder-action="copy-link" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="link" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    Copy folder link
+                  </button>
+                  <button type="button" data-folder-action="export" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    Export folder
+                  </button>
+                  <button type="button" data-folder-action="archive" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="archive" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    Archive folder
+                  </button>
+                  <div class="my-1 border-t border-border-subtle"></div>
+                  <button type="button" data-folder-action="delete" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-danger hover:bg-surface-subtle flex items-center gap-2.5" role="menuitem">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    Delete folder
+                  </button>
+                </div>
+              </div>
+
+              <button id="new-page-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo focus-visible:ring-offset-2 transition-colors duration-state-change">
+                <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">New Page</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- FOLDER NAVIGATION TABS (Pages active by default) -->
+          <div class="border-b border-border overflow-x-auto">
+            <nav aria-label="Folder sections" class="flex items-center gap-6 min-w-max" role="tablist">
+              <button type="button" role="tab" aria-selected="false" data-tab="overview" class="folder-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+                Overview
+              </button>
+              <button type="button" role="tab" aria-selected="true" data-tab="pages" class="folder-tab pb-2.5 border-b-2 border-brand-indigo font-label text-label-md text-on-primary-container transition-colors duration-state-change">
+                Pages
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-tab="activity" class="folder-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+                Activity
+              </button>
+            </nav>
+          </div>
+
+          <!-- PAGES TAB CONTENT -->
+          <div id="pages-tab-panel" class="flex flex-col gap-gutter-md">
+
+            <!-- FOLDER TOOLBAR -->
+            <section aria-label="Folder Toolbar" class="flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-0">
+                  <div class="relative flex-1 min-w-0 max-w-xs">
+                    <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                    <input id="folder-search-input" type="search" aria-label="Search in Physics" placeholder="Search in Physics..." class="w-full min-w-0 pl-9 pr-3 py-1.5 rounded bg-surface border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none transition-colors duration-state-change">
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="sort-select" aria-label="Sort pages" class="py-1.5 pl-3 pr-8 rounded bg-surface border border-border font-label text-label-sm text-on-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none cursor-pointer">
+                    <option value="edited">Sort: Recently edited</option>
+                    <option value="created">Sort: Recently created</option>
+                    <option value="alpha">Sort: Alphabetical</option>
+                  </select>
+
+                  <select id="type-filter" aria-label="Filter by page type" class="py-1.5 pl-3 pr-8 rounded bg-surface border border-border font-label text-label-sm text-on-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none cursor-pointer">
+                    <option value="all">All page types</option>
+                    <option value="Lecture">Lecture Notes</option>
+                    <option value="Practical">Lab Practical</option>
+                    <option value="Reference">Reference</option>
+                  </select>
+
+                  <select id="tag-filter" aria-label="Filter by tag" class="py-1.5 pl-3 pr-8 rounded bg-surface border border-border font-label text-label-sm text-on-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none cursor-pointer">
+                    <option value="all">Tag: All</option>
+                    <option value="Physics">Physics</option>
+                    <option value="Electricity">Electricity</option>
+                    <option value="Circuits">Circuits</option>
+                    <option value="Practical">Practical</option>
+                    <option value="Waves">Waves</option>
+                    <option value="Modern Physics">Modern Physics</option>
+                  </select>
+
+                  <div class="inline-flex items-center p-0.5 rounded bg-surface border border-border" role="group" aria-label="View layout">
+                    <button id="view-list-btn" type="button" aria-label="List view" aria-pressed="true" class="p-1.5 rounded-sm bg-primary-container text-on-primary-container transition-colors duration-state-change">
+                      <i data-lucide="list" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                    <button id="view-grid-btn" type="button" aria-label="Grid view" aria-pressed="false" class="p-1.5 rounded-sm text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+                      <i data-lucide="layout-grid" class="w-4 h-4" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Page Count + Bulk Selection Contextual Toolbar -->
+              <div class="flex flex-wrap items-center justify-between gap-2 min-h-8">
+                <div class="flex items-center gap-3">
+                  <span id="toolbar-page-count" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">6 pages</span>
+                  <button id="clear-filters-btn" type="button" class="hidden font-label text-label-sm text-primary hover:underline">
+                    <span data-design-text-token="label-sm">Clear filters</span>
+                  </button>
+                </div>
+
+                <!-- Bulk Action Bar (appears when >= 1 page selected) -->
+                <div id="bulk-action-bar" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg bg-surface border border-brand-indigo shadow-sm">
+                  <span id="bulk-selected-count" data-design-text-token="label-sm" class="font-label text-label-sm text-on-primary-container tabular-nums pr-2 border-r border-border">0 selected</span>
+                  <button type="button" data-bulk-action="move" class="inline-flex items-center gap-1.5 px-2 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                    <i data-lucide="folder-input" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Move</span>
+                  </button>
+                  <button type="button" data-bulk-action="tag" class="inline-flex items-center gap-1.5 px-2 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                    <i data-lucide="tag" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Add tags</span>
+                  </button>
+                  <button type="button" data-bulk-action="favorite" class="inline-flex items-center gap-1.5 px-2 py-1 rounded font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                    <i data-lucide="star" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Favorite</span>
+                  </button>
+                  <button type="button" data-bulk-action="delete" class="inline-flex items-center gap-1.5 px-2 py-1 rounded font-label text-label-sm text-danger hover:bg-surface-subtle transition-colors duration-state-change">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    <span data-design-text-token="label-sm">Delete</span>
+                  </button>
+                  <button id="bulk-clear-btn" type="button" aria-label="Clear selection" class="p-1 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+                    <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- LIST VIEW (Default) -->
+            <section id="list-view-container" aria-label="Folder Pages List" class="rounded-lg bg-surface border border-border overflow-visible">
+              <div class="hidden md:grid grid-cols-12 items-center gap-3 px-4 py-2.5 border-b border-border bg-background rounded-t-lg">
+                <div class="col-span-6 flex items-center gap-3">
+                  <input id="select-all-checkbox" type="checkbox" aria-label="Select all pages" class="w-4 h-4 rounded-sm border-border text-primary focus:ring-brand-indigo cursor-pointer">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Page</span>
+                </div>
+                <div class="col-span-3">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Tags</span>
+                </div>
+                <div class="col-span-3 flex items-center justify-end pr-1">
+                  <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Last edited</span>
+                </div>
+              </div>
+              <div id="pages-list-body" class="divide-y divide-border-subtle">
+                <!-- Populated dynamically -->
+              </div>
+            </section>
+
+            <!-- GRID VIEW (Alternate) -->
+            <section id="grid-view-container" aria-label="Folder Pages Grid" class="hidden grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter-md items-stretch">
+              <!-- Populated dynamically -->
+            </section>
+
+            <!-- EMPTY FOLDER / NO SEARCH RESULTS STATE -->
+            <div id="empty-folder-state" class="hidden rounded-lg border border-dashed border-border bg-surface p-gutter-xl text-center">
+              <div class="mx-auto w-10 h-10 rounded-lg bg-surface-subtle text-on-surface-muted flex items-center justify-center mb-3">
+                <i id="empty-icon" data-lucide="atom" class="w-5 h-5" aria-hidden="true"></i>
+              </div>
+              <h2 id="empty-title" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">This folder is empty</h2>
+              <p id="empty-desc" data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted max-w-sm mx-auto">
+                Create your first page to start organizing your ideas.
+              </p>
+              <div class="mt-4">
+                <button id="empty-cta-btn" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container transition-colors duration-state-change">
+                  <span data-design-text-token="label-md">Create a Page</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- OVERVIEW TAB PANEL -->
+          <section id="overview-tab-panel" class="hidden flex-col gap-gutter-md" aria-label="Folder Overview">
+            <div class="rounded-lg bg-surface border border-border p-gutter-lg">
+              <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-2">About Physics</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted max-w-prose">
+                Core semester notes covering electromagnetism, DC circuit analysis, practical lab experiments (meter bridge and potentiometer), wave mechanics, and foundational modern physics.
+              </p>
+            </div>
+          </section>
+
+          <!-- ACTIVITY TAB PANEL -->
+          <section id="activity-tab-panel" class="hidden rounded-lg bg-surface border border-border p-gutter-lg" aria-label="Folder Activity">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-gutter-md">Folder Activity</h2>
+            <ul class="flex flex-col gap-4">
+              <li class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full bg-brand-indigo shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">You edited <span class="font-medium">Electromagnetism</span></p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">12 minutes ago</p>
+                </div>
+              </li>
+              <li class="flex items-center gap-3">
+                <span class="w-2 h-2 rounded-full bg-border shrink-0" aria-hidden="true"></span>
+                <div>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface">You updated <span class="font-medium">Kirchhoff&#39;s Laws</span></p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">Yesterday</p>
+                </div>
+              </li>
+            </ul>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- FOLDER RENAME DIALOG -->
+  <div id="rename-folder-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/30 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="rename-folder-title">
+    <div class="w-full max-w-md rounded-lg bg-surface border border-border shadow-md p-gutter-lg">
+      <h2 id="rename-folder-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-4">Rename Folder</h2>
+      <form id="rename-folder-form" class="flex flex-col gap-gutter-md">
+        <div>
+          <label for="rename-folder-input" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1.5">Folder Name</label>
+          <input id="rename-folder-input" type="text" required value="Physics" class="w-full px-3 py-2 rounded bg-surface border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none">
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" data-close-modal="rename-folder-modal" class="px-gutter-md py-gutter-sm rounded bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-subtle">Cancel</button>
+          <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MOVE PAGE DIALOG -->
+  <div id="move-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/30 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="move-page-title">
+    <div class="w-full max-w-md rounded-lg bg-surface border border-border shadow-md p-gutter-lg">
+      <h2 id="move-page-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-2">Move to Folder</h2>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted mb-4">Choose a destination folder inside University.</p>
+      <form id="move-page-form" class="flex flex-col gap-gutter-md">
+        <select id="move-dest-select" class="w-full px-3 py-2 rounded bg-surface border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none">
+          <option value="Mathematics">Mathematics</option>
+          <option value="Computer Science">Computer Science</option>
+          <option value="English">English</option>
+        </select>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" data-close-modal="move-page-modal" class="px-gutter-md py-gutter-sm rounded bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-subtle">Cancel</button>
+          <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Move</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- DELETE CONFIRMATION DIALOG -->
+  <div id="delete-confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/30 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="delete-confirm-title">
+    <div class="w-full max-w-md rounded-lg bg-surface border border-border shadow-md p-gutter-lg">
+      <h2 id="delete-confirm-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-2">Delete Page?</h2>
+      <p id="delete-confirm-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted mb-5">
+        This action cannot be undone. The page will be permanently removed from Physics.
+      </p>
+      <div class="flex items-center justify-end gap-gutter-sm">
+        <button type="button" data-close-modal="delete-confirm-modal" class="px-gutter-md py-gutter-sm rounded bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-subtle">Cancel</button>
+        <button id="confirm-delete-btn" type="button" class="px-gutter-md py-gutter-sm rounded bg-danger text-on-danger font-label text-label-md hover:opacity-90">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEW PAGE DIALOG -->
+  <div id="new-page-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-on-surface/30 p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="new-page-title">
+    <div class="w-full max-w-md rounded-lg bg-surface border border-border shadow-md p-gutter-lg">
+      <h2 id="new-page-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface mb-4">New Page in Physics</h2>
+      <form id="new-page-form" class="flex flex-col gap-gutter-md">
+        <div>
+          <label for="new-page-input" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1.5">Page Title</label>
+          <input id="new-page-input" type="text" required placeholder="e.g. Thermodynamics" class="w-full px-3 py-2 rounded bg-surface border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none">
+        </div>
+        <div class="flex items-center justify-end gap-gutter-sm">
+          <button type="button" data-close-modal="new-page-modal" class="px-gutter-md py-gutter-sm rounded bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-subtle">Cancel</button>
+          <button type="submit" class="px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Create Page</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      let pages = [
+        { id: 'p1', title: 'Electromagnetism', preview: 'Electric fields, magnetic fields, electromagnetic induction, and applications.', edited: '12 minutes ago', order: 1, type: 'Lecture', tags: ['Physics', 'Electricity'], favorite: true },
+        { id: 'p2', title: "Kirchhoff's Laws", preview: 'Current law, voltage law, circuit analysis, and solved examples.', edited: 'Yesterday', order: 2, type: 'Lecture', tags: ['Circuits', 'Physics'], favorite: false },
+        { id: 'p3', title: 'Meter Bridge', preview: 'Principle, working, experiment setup, and resistance calculations.', edited: '2 days ago', order: 3, type: 'Practical', tags: ['Practical', 'Electricity'], favorite: false },
+        { id: 'p4', title: 'Potentiometer', preview: 'Potential difference, EMF comparison, and internal resistance.', edited: '3 days ago', order: 4, type: 'Practical', tags: ['Practical', 'Electricity'], favorite: false },
+        { id: 'p5', title: 'Wave Motion', preview: 'Transverse waves, longitudinal waves, resonance, and wave properties.', edited: '5 days ago', order: 5, type: 'Lecture', tags: ['Waves', 'Physics'], favorite: false },
+        { id: 'p6', title: 'Modern Physics', preview: 'Photoelectric effect, atomic models, and quantum concepts.', edited: '1 week ago', order: 6, type: 'Reference', tags: ['Modern Physics'], favorite: false }
+      ];
+
+      let selectedIds = new Set();
+      let viewMode = 'list';
+      let openMenuId = null;
+      let pendingDeleteId = null;
+      let pendingMoveId = null;
+
+      const listContainer = document.getElementById('list-view-container');
+      const listBody = document.getElementById('pages-list-body');
+      const gridContainer = document.getElementById('grid-view-container');
+      const emptyState = document.getElementById('empty-folder-state');
+      const selectAllCheckbox = document.getElementById('select-all-checkbox');
+      const bulkBar = document.getElementById('bulk-action-bar');
+      const bulkSelectedCount = document.getElementById('bulk-selected-count');
+
+      const folderSearchInput = document.getElementById('folder-search-input');
+      const globalSearchInput = document.getElementById('global-search-input');
+      const sortSelect = document.getElementById('sort-select');
+      const typeFilter = document.getElementById('type-filter');
+      const tagFilter = document.getElementById('tag-filter');
+      const clearFiltersBtn = document.getElementById('clear-filters-btn');
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function getFilteredPages() {
+        const q = (folderSearchInput.value || globalSearchInput.value || '').trim().toLowerCase();
+        const tp = typeFilter.value;
+        const tg = tagFilter.value;
+        const sort = sortSelect.value;
+
+        let res = pages.filter((p) => {
+          if (tp !== 'all' && p.type !== tp) return false;
+          if (tg !== 'all' && !p.tags.includes(tg)) return false;
+          if (q) {
+            return p.title.toLowerCase().includes(q) || p.preview.toLowerCase().includes(q) || p.tags.some((t) => t.toLowerCase().includes(q));
+          }
+          return true;
+        });
+
+        if (sort === 'alpha') res.sort((a, b) => a.title.localeCompare(b.title));
+        else res.sort((a, b) => a.order - b.order);
+        return res;
+      }
+
+      function buildPageMenu(page) {
+        return `
+          <div class="${openMenuId === page.id ? '' : 'hidden'} absolute right-4 top-10 z-30 w-48 rounded-lg bg-surface border border-border shadow-md py-1" role="menu">
+            <button type="button" data-page-action="open" data-page-id="${page.id}" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2" role="menuitem">
+              <i data-lucide="external-link" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Open
+            </button>
+            <button type="button" data-page-action="rename" data-page-id="${page.id}" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2" role="menuitem">
+              <i data-lucide="pencil" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Rename
+            </button>
+            <button type="button" data-page-action="move" data-page-id="${page.id}" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2" role="menuitem">
+              <i data-lucide="folder-input" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Move to another folder
+            </button>
+            <button type="button" data-page-action="duplicate" data-page-id="${page.id}" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2" role="menuitem">
+              <i data-lucide="copy" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Duplicate
+            </button>
+            <button type="button" data-page-action="copy-link" data-page-id="${page.id}" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2" role="menuitem">
+              <i data-lucide="link" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>Copy link
+            </button>
+            <button type="button" data-page-action="favorite" data-page-id="${page.id}" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2" role="menuitem">
+              <i data-lucide="star" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>${page.favorite ? 'Remove favorite' : 'Add to favorites'}
+            </button>
+            <div class="my-1 border-t border-border-subtle"></div>
+            <button type="button" data-page-action="delete" data-page-id="${page.id}" class="w-full text-left px-3 py-1.5 font-body text-body-sm text-danger hover:bg-surface-subtle flex items-center gap-2" role="menuitem">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>Delete
+            </button>
+          </div>
+        `;
+      }
+
+      function render() {
+        const filtered = getFilteredPages();
+        const isFiltered = folderSearchInput.value.trim() !== '' || globalSearchInput.value.trim() !== '' || typeFilter.value !== 'all' || tagFilter.value !== 'all';
+
+        clearFiltersBtn.classList.toggle('hidden', !isFiltered);
+        document.getElementById('toolbar-page-count').textContent = `${filtered.length} ${filtered.length === 1 ? 'page' : 'pages'}`;
+        document.getElementById('header-page-count').textContent = `${pages.length} ${pages.length === 1 ? 'page' : 'pages'}`;
+
+        if (filtered.length === 0) {
+          listContainer.classList.add('hidden');
+          gridContainer.classList.add('hidden');
+          gridContainer.classList.remove('grid');
+          emptyState.classList.remove('hidden');
+          if (pages.length === 0) {
+            document.getElementById('empty-title').textContent = 'This folder is empty';
+            document.getElementById('empty-desc').textContent = 'Create your first page to start organizing your ideas.';
+            document.getElementById('empty-cta-btn').textContent = 'Create a Page';
+          } else {
+            document.getElementById('empty-title').textContent = 'No search results';
+            document.getElementById('empty-desc').textContent = 'No pages in Physics match your current search or filters.';
+            document.getElementById('empty-cta-btn').textContent = 'Clear filters';
+          }
+          refreshIcons();
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+
+        if (viewMode === 'list') {
+          listContainer.classList.remove('hidden');
+          gridContainer.classList.add('hidden');
+          gridContainer.classList.remove('grid');
+          listBody.innerHTML = '';
+
+          filtered.forEach((page) => {
+            const isChecked = selectedIds.has(page.id);
+            const row = document.createElement('div');
+            row.className = `relative group px-4 py-3 flex flex-col md:grid md:grid-cols-12 md:items-center gap-2 md:gap-3 transition-colors duration-state-change ${
+              isChecked ? 'bg-primary-container/30' : 'hover:bg-surface-subtle/70'
+            }`;
+
+            const tagsHtml = page.tags
+              .map((t) => `<span data-design-text-token="label-sm" class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">${t}</span>`)
+              .join('');
+
+            row.innerHTML = `
+              <div class="md:col-span-6 flex items-start md:items-center gap-3 min-w-0">
+                <input type="checkbox" data-select-id="${page.id}" ${isChecked ? 'checked' : ''} aria-label="Select ${page.title}" class="mt-1 md:mt-0 w-4 h-4 rounded-sm border-border text-primary focus:ring-brand-indigo cursor-pointer shrink-0" />
+                <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-primary-container text-on-primary-container shrink-0">
+                  <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">${page.title}</p>
+                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted truncate">${page.preview}</p>
+                </div>
+              </div>
+              <div class="md:col-span-3 pl-7 md:pl-0 flex flex-wrap items-center gap-1.5">${tagsHtml}</div>
+              <div class="md:col-span-3 pl-7 md:pl-0 flex items-center justify-between md:justify-end gap-2">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">${page.edited}</span>
+                <div class="flex items-center gap-0.5">
+                  <button type="button" data-fav-id="${page.id}" aria-label="Toggle favorite" class="p-1 rounded hover:bg-surface-subtle ${page.favorite ? 'text-brand-indigo' : 'text-on-surface-muted'}">
+                    <i data-lucide="star" class="w-3.5 h-3.5 ${page.favorite ? 'fill-current' : ''}" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" data-menu-id="${page.id}" aria-label="Page actions" class="p-1 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+                    <i data-lucide="more-horizontal" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+              ${buildPageMenu(page)}
+            `;
+            listBody.appendChild(row);
+          });
+        } else {
+          listContainer.classList.add('hidden');
+          gridContainer.classList.remove('hidden');
+          gridContainer.classList.add('grid');
+          gridContainer.innerHTML = '';
+
+          filtered.forEach((page) => {
+            const isChecked = selectedIds.has(page.id);
+            const card = document.createElement('article');
+            card.className = `relative group h-full flex flex-col justify-between p-gutter-md rounded-lg border transition-colors duration-state-change ${
+              isChecked ? 'bg-primary-container/20 border-brand-indigo' : 'bg-surface border-border hover:border-on-surface-muted hover:shadow-sm'
+            }`;
+            const tagsHtml = page.tags
+              .map((t) => `<span data-design-text-token="label-sm" class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">${t}</span>`)
+              .join('');
+
+            card.innerHTML = `
+              <div>
+                <header class="flex items-start justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" data-select-id="${page.id}" ${isChecked ? 'checked' : ''} aria-label="Select ${page.title}" class="w-4 h-4 rounded-sm border-border text-primary focus:ring-brand-indigo cursor-pointer shrink-0" />
+                    <span class="inline-flex items-center justify-center w-7 h-7 rounded bg-primary-container text-on-primary-container shrink-0">
+                      <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+                    </span>
+                    <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">${page.title}</h3>
+                  </div>
+                  <div class="flex items-center gap-0.5 shrink-0">
+                    <button type="button" data-fav-id="${page.id}" aria-label="Toggle favorite" class="p-1 rounded hover:bg-surface-subtle ${page.favorite ? 'text-brand-indigo' : 'text-on-surface-muted'}">
+                      <i data-lucide="star" class="w-3.5 h-3.5 ${page.favorite ? 'fill-current' : ''}" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" data-menu-id="${page.id}" aria-label="Page actions" class="p-1 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+                      <i data-lucide="more-horizontal" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </header>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted line-clamp-2 mb-3">${page.preview}</p>
+                <div class="flex flex-wrap gap-1.5 mb-3">${tagsHtml}</div>
+              </div>
+              <footer class="flex items-center justify-between pt-3 border-t border-border-subtle">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">${page.edited}</span>
+              </footer>
+              ${buildPageMenu(page)}
+            `;
+            gridContainer.appendChild(card);
+          });
+        }
+
+        selectAllCheckbox.checked = filtered.length > 0 && filtered.every((p) => selectedIds.has(p.id));
+        if (selectedIds.size > 0) {
+          bulkBar.classList.remove('hidden');
+          bulkBar.classList.add('flex');
+          bulkSelectedCount.textContent = `${selectedIds.size} selected`;
+        } else {
+          bulkBar.classList.add('hidden');
+          bulkBar.classList.remove('flex');
+        }
+        refreshIcons();
+      }
+
+      function handleContainerClick(e) {
+        const cb = e.target.closest('[data-select-id]');
+        if (cb) {
+          const id = cb.getAttribute('data-select-id');
+          if (cb.checked) selectedIds.add(id);
+          else selectedIds.delete(id);
+          render();
+          return;
+        }
+        const fav = e.target.closest('[data-fav-id]');
+        if (fav) {
+          const id = fav.getAttribute('data-fav-id');
+          pages = pages.map((p) => (p.id === id ? { ...p, favorite: !p.favorite } : p));
+          render();
+          return;
+        }
+        const menu = e.target.closest('[data-menu-id]');
+        if (menu) {
+          e.stopPropagation();
+          const id = menu.getAttribute('data-menu-id');
+          openMenuId = openMenuId === id ? null : id;
+          render();
+          return;
+        }
+        const actionBtn = e.target.closest('[data-page-action]');
+        if (actionBtn) {
+          const action = actionBtn.getAttribute('data-page-action');
+          const id = actionBtn.getAttribute('data-page-id');
+          openMenuId = null;
+          if (action === 'delete') {
+            pendingDeleteId = id;
+            openModal('delete-confirm-modal');
+          } else if (action === 'move') {
+            pendingMoveId = id;
+            openModal('move-page-modal');
+          } else if (action === 'duplicate') {
+            const orig = pages.find((p) => p.id === id);
+            if (orig) pages.unshift({ ...orig, id: 'p' + Date.now(), title: orig.title + ' (Copy)', edited: 'Just now', order: 0 });
+          } else if (action === 'favorite') {
+            pages = pages.map((p) => (p.id === id ? { ...p, favorite: !p.favorite } : p));
+          }
+          render();
+        }
+      }
+
+      listBody.addEventListener('click', handleContainerClick);
+      gridContainer.addEventListener('click', handleContainerClick);
+
+      selectAllCheckbox.addEventListener('change', (e) => {
+        const filtered = getFilteredPages();
+        if (e.target.checked) filtered.forEach((p) => selectedIds.add(p.id));
+        else filtered.forEach((p) => selectedIds.delete(p.id));
+        render();
+      });
+
+      document.getElementById('bulk-clear-btn').addEventListener('click', () => {
+        selectedIds.clear();
+        render();
+      });
+
+      bulkBar.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-bulk-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-bulk-action');
+        if (action === 'delete') {
+          pages = pages.filter((p) => !selectedIds.has(p.id));
+          selectedIds.clear();
+          render();
+        } else if (action === 'favorite') {
+          pages = pages.map((p) => (selectedIds.has(p.id) ? { ...p, favorite: true } : p));
+          selectedIds.clear();
+          render();
+        } else if (action === 'move') {
+          openModal('move-page-modal');
+        }
+      });
+
+      // View Toggle
+      const viewListBtn = document.getElementById('view-list-btn');
+      const viewGridBtn = document.getElementById('view-grid-btn');
+      viewListBtn.addEventListener('click', () => {
+        viewMode = 'list';
+        viewListBtn.classList.add('bg-primary-container', 'text-on-primary-container');
+        viewListBtn.classList.remove('text-on-surface-muted');
+        viewGridBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+        viewGridBtn.classList.add('text-on-surface-muted');
+        render();
+      });
+      viewGridBtn.addEventListener('click', () => {
+        viewMode = 'grid';
+        viewGridBtn.classList.add('bg-primary-container', 'text-on-primary-container');
+        viewGridBtn.classList.remove('text-on-surface-muted');
+        viewListBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+        viewListBtn.classList.add('text-on-surface-muted');
+        render();
+      });
+
+      // Tabs
+      document.querySelectorAll('.folder-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const target = tab.getAttribute('data-tab');
+          document.querySelectorAll('.folder-tab').forEach((t) => {
+            const active = t.getAttribute('data-tab') === target;
+            t.setAttribute('aria-selected', String(active));
+            t.classList.toggle('border-brand-indigo', active);
+            t.classList.toggle('text-on-primary-container', active);
+            t.classList.toggle('border-transparent', !active);
+            t.classList.toggle('text-on-surface-muted', !active);
+          });
+          document.getElementById('pages-tab-panel').classList.toggle('hidden', target !== 'pages');
+          document.getElementById('overview-tab-panel').classList.toggle('hidden', target !== 'overview');
+          document.getElementById('overview-tab-panel').classList.toggle('flex', target === 'overview');
+          document.getElementById('activity-tab-panel').classList.toggle('hidden', target !== 'activity');
+        });
+      });
+
+      // Filters
+      [folderSearchInput, globalSearchInput, sortSelect, typeFilter, tagFilter].forEach((el) => {
+        el.addEventListener('input', render);
+        el.addEventListener('change', render);
+      });
+      function resetFilters() {
+        folderSearchInput.value = '';
+        globalSearchInput.value = '';
+        typeFilter.value = 'all';
+        tagFilter.value = 'all';
+        render();
+      }
+      clearFiltersBtn.addEventListener('click', resetFilters);
+      document.getElementById('empty-cta-btn').addEventListener('click', () => {
+        if (pages.length === 0) openModal('new-page-modal');
+        else resetFilters();
+      });
+
+      // Folder More Actions
+      const folderMoreBtn = document.getElementById('folder-more-btn');
+      const folderMenu = document.getElementById('folder-actions-menu');
+      folderMoreBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        folderMenu.classList.toggle('hidden');
+      });
+      folderMenu.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-folder-action]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-folder-action');
+        folderMenu.classList.add('hidden');
+        if (act === 'rename') openModal('rename-folder-modal');
+        else if (act === 'delete') openModal('delete-confirm-modal');
+      });
+      document.addEventListener('click', () => {
+        folderMenu.classList.add('hidden');
+        if (openMenuId !== null) {
+          openMenuId = null;
+          render();
+        }
+      });
+
+      // Modals
+      function openModal(id) {
+        const m = document.getElementById(id);
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeModal(id) {
+        const m = document.getElementById(id);
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close-modal')));
+      });
+
+      document.getElementById('new-page-btn').addEventListener('click', () => openModal('new-page-modal'));
+      document.getElementById('new-page-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('new-page-input').value.trim();
+        if (!title) return;
+        pages.unshift({ id: 'p' + Date.now(), title, preview: 'Empty block page — start writing...', edited: 'Just now', order: 0, type: 'Lecture', tags: ['Physics'], favorite: false });
+        document.getElementById('new-page-input').value = '';
+        closeModal('new-page-modal');
+        render();
+      });
+
+      document.getElementById('rename-folder-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('rename-folder-input').value.trim();
+        if (name) document.getElementById('folder-title').textContent = name;
+        closeModal('rename-folder-modal');
+      });
+
+      document.getElementById('move-page-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (pendingMoveId) {
+          pages = pages.filter((p) => p.id !== pendingMoveId);
+          pendingMoveId = null;
+        }
+        closeModal('move-page-modal');
+        render();
+      });
+
+      document.getElementById('confirm-delete-btn').addEventListener('click', () => {
+        if (pendingDeleteId) {
+          pages = pages.filter((p) => p.id !== pendingDeleteId);
+          selectedIds.delete(pendingDeleteId);
+          pendingDeleteId = null;
+        }
+        closeModal('delete-confirm-modal');
+        render();
+      });
+
+      // Mobile Drawer & Ctrl+K
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      });
+      function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+      backdrop.addEventListener('click', closeSidebar);
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          globalSearchInput.focus();
+        }
+      });
+
+      render();
+    })();
+  </script>
+
+
+</body></html>

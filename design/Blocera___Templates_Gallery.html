@@ -1,0 +1,1068 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Templates — Blocera</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84567faec5d416ca===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#6366F1',
+        'primary': '#494BD6',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2EFFF',
+        'on-primary-container': '#2F2EBE',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F4F5F7',
+        'on-surface': '#18181B',
+        'on-surface-muted': '#71717A',
+        'border': '#E5E7EB',
+        'border-subtle': '#F1F2F4',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style id="blocera-theme-styles">
+    html.dark { color-scheme: dark; }
+    html.dark body,
+    html.dark .bg-background { background-color: #0F1117 !important; color: #F4F4F5 !important; }
+    html.dark .bg-surface { background-color: #181A20 !important; }
+    html.dark .bg-surface-subtle { background-color: #22252E !important; }
+    html.dark .bg-primary-container { background-color: #232146 !important; }
+    html.dark .text-on-surface { color: #F4F4F5 !important; }
+    html.dark .text-on-surface-muted { color: #A1A1AA !important; }
+    html.dark .text-on-primary-container { color: #C7D2FE !important; }
+    html.dark .border-border { border-color: #2E323D !important; }
+    html.dark .border-border-subtle { border-color: #242731 !important; }
+    html.dark .divide-border-subtle > :not([hidden]) ~ :not([hidden]) { border-color: #242731 !important; }
+    html.dark .hover\:bg-surface-subtle:hover { background-color: #22252E !important; }
+    html.dark .focus\:bg-surface:focus { background-color: #181A20 !important; }
+    html.dark .placeholder\:text-on-surface-muted::placeholder { color: #A1A1AA !important; }
+  </style>
+  <script>
+    (function () {
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        var btn = document.getElementById('theme-toggle-btn');
+        var moon = document.getElementById('theme-icon-moon');
+        var sun = document.getElementById('theme-icon-sun');
+        if (btn) { btn.setAttribute('aria-pressed', dark ? 'true' : 'false'); btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
+        if (moon) moon.classList.toggle('hidden', dark);
+        if (sun) sun.classList.toggle('hidden', !dark);
+      }
+      try {
+        var saved = localStorage.getItem('blocera-theme');
+        if (saved === 'dark') applyTheme(true);
+      } catch (e) {}
+      window.setBloceraTheme = function (mode) {
+        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        applyTheme(dark);
+        try { localStorage.setItem('blocera-theme', mode); } catch (e) {}
+      };
+      window.toggleBloceraTheme = function () {
+        var isDark = !document.documentElement.classList.contains('dark');
+        window.setBloceraTheme(isDark ? 'dark' : 'light');
+      };
+      document.addEventListener('DOMContentLoaded', function () {
+        applyTheme(document.documentElement.classList.contains('dark'));
+      });
+    })();
+  </script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Mobile / Tablet Drawer Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-on-surface/20 hidden lg:hidden" aria-hidden="true"></div>
+
+  <div class="min-h-screen flex w-full">
+
+    <!-- LEFT SIDEBAR (256px desktop, collapsible/drawer on tablet & mobile — matches Pages 01–08) -->
+    <aside id="app-sidebar" aria-label="Primary Workspace Navigation" class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-surface border-r border-border flex flex-col justify-between min-h-screen transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-14 px-gutter-md flex items-center justify-between border-b border-border-subtle">
+          <a href="../home-dashboard/HomeDashboard.html" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo rounded">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="26" height="26" rx="7" fill="#6366F1"></rect>
+              <rect x="6" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="14" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF" fill-opacity="0.72"></rect>
+              <rect x="6" y="14" width="14" height="6" rx="1.5" fill="#FFFFFF"></rect>
+            </svg>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Blocera</span>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="px-3 pt-4 pb-2" aria-label="Main Navigation">
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="../home-dashboard/HomeDashboard.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Home</span>
+              </a>
+            </li>
+            <li>
+              <a href="../all-pages/AllPages.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="files" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">All Pages</span>
+              </a>
+            </li>
+            <li>
+              <a href="../favorites-recent/FavoritesRecent.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Recent</span>
+              </a>
+            </li>
+            <li>
+              <a href="../favorites-recent/FavoritesRecent.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="star" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Favorites</span>
+              </a>
+            </li>
+            <li>
+              <a href="../sharing-collaboration/SharingCollaboration.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Shared With Me</span>
+              </a>
+            </li>
+            <li>
+              <a href="TemplatesGallery.html" aria-current="page" class="w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md bg-primary-container text-on-primary-container transition-colors duration-state-change ease-state-change">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="layout-template" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md">Templates</span>
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container tabular-nums">15</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Workspaces & Notebooks Section -->
+        <div class="px-3 pt-5 pb-3">
+          <div class="px-2.5 mb-2 flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Workspaces</span>
+          </div>
+
+          <div class="mb-1">
+            <div class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-md text-on-surface">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <i data-lucide="layers" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                </span>
+                <span data-design-text-token="label-md" class="truncate">Personal Workspace</span>
+              </span>
+            </div>
+
+            <div class="mt-1 pl-3 flex flex-col gap-0.5">
+              <ul class="flex flex-col gap-0.5">
+                <li>
+                  <a href="../notebook-detail/NotebookDetail.html" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">University</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">18</span>
+                  </a>
+                </li>
+                <li>
+                  <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="code-2" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">Development</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">12</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="video" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">Content Creation</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">6</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Sidebar -->
+      <div class="px-3 pb-3 pt-2 border-t border-border-subtle flex flex-col gap-1">
+        <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-md">Settings</span>
+        </button>
+        <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <i data-lucide="help-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-md">Help &amp; Support</span>
+        </button>
+
+        <div class="mt-2 pt-2 border-t border-border-subtle flex items-center gap-2.5 px-2 py-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change">
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Abhinandan" class="w-8 h-8 rounded-full overflow-hidden border border-border bg-surface-subtle shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSji0vq13KX52HQ5xqqxLHhHScEZ_YAr__3Pvlcj_C8Md0CneuHeZRg9byMkJPw-qUgm7Rd8KIaYBSCqCmOfjSVCrIakFu9Om0nUG6XMIWYjMIOqOxmXhD3I8ZupBT7tB2vM-uo8V6b849yThO2KmAiuB9aBFEoFvQbxXul59iJvCzGUOqD2Tp1yC3V2HUJkj5NjA3L-vrKvBeVCzNGd_TwdvrUqlGp9lLniW3DstHqYtefjEqjGPOfD1Zbw" alt="Abhinandan" class="w-full h-full object-cover" data-stitch-original-src="7aec08ffa409983a===../../images/avatar_abhinandan.jpg">
+          </div>
+          <div class="min-w-0 flex-1">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Abhinandan</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted truncate">Pro Workspace</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT SHELL -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+      <!-- TOP HEADER -->
+      <header class="sticky top-0 z-20 h-14 bg-surface border-b border-border px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 min-w-0">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted truncate hidden sm:inline">Workspace</span>
+            <span class="text-on-surface-muted hidden sm:inline" aria-hidden="true">/</span>
+            <span id="header-breadcrumb-current" data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Templates</span>
+          </nav>
+        </div>
+
+        <div class="flex-1 max-w-md">
+          <form id="global-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full">
+            <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+            <input id="global-search-input" type="search" aria-label="Search anything" placeholder="Search anything..." class="w-full pl-9 pr-16 py-1.5 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none transition-colors duration-state-change ease-state-change">
+            <kbd class="hidden sm:inline-flex absolute right-2.5 items-center px-1.5 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface-muted pointer-events-none">
+              <span data-design-text-token="label-sm">Ctrl + K</span>
+            </kbd>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to dark mode" aria-pressed="false" onclick="window.toggleBloceraTheme &amp;&amp; window.toggleBloceraTheme()" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change ease-state-change">
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4" aria-hidden="true"></i>
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden" aria-hidden="true"></i>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change ease-state-change">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-indigo" aria-hidden="true"></span>
+          </button>
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Abhinandan" class="w-8 h-8 rounded-full overflow-hidden border border-border bg-surface-subtle shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSji0vq13KX52HQ5xqqxLHhHScEZ_YAr__3Pvlcj_C8Md0CneuHeZRg9byMkJPw-qUgm7Rd8KIaYBSCqCmOfjSVCrIakFu9Om0nUG6XMIWYjMIOqOxmXhD3I8ZupBT7tB2vM-uo8V6b849yThO2KmAiuB9aBFEoFvQbxXul59iJvCzGUOqD2Tp1yC3V2HUJkj5NjA3L-vrKvBeVCzNGd_TwdvrUqlGp9lLniW3DstHqYtefjEqjGPOfD1Zbw" alt="Abhinandan" class="w-full h-full object-cover" data-stitch-original-src="7aec08ffa409983a===../../images/avatar_abhinandan.jpg">
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN WORKSPACE AREA -->
+      <main class="flex-1 min-w-0 px-gutter-md pt-gutter-lg pb-24 lg:px-gutter-xl lg:pt-gutter-xl">
+        <div class="max-w-5xl mx-auto flex flex-col gap-gutter-lg">
+
+          <!-- PAGE HEADER -->
+          <section aria-labelledby="templates-heading" class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+            <div>
+              <h1 id="templates-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+                Templates
+              </h1>
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted">
+                Start faster with thoughtfully designed templates for your ideas, work, and learning.
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button id="toggle-my-templates-btn" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-surface text-on-surface border border-border font-label text-label-md hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">My Templates</span>
+              </button>
+              <button id="create-template-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Create Template</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- GALLERY VIEW -->
+          <div id="gallery-view" class="flex flex-col gap-gutter-lg">
+
+            <!-- FEATURED TEMPLATES SECTION -->
+            <section aria-labelledby="featured-heading" class="flex flex-col gap-3">
+              <h2 id="featured-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">
+                Featured Templates
+              </h2>
+
+              <article class="rounded-lg bg-surface border border-border p-gutter-md lg:p-gutter-lg grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center">
+                <div class="lg:col-span-7 flex flex-col gap-3">
+                  <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Productivity</span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">By Blocera</span>
+                  </div>
+                  <div>
+                    <h3 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Project Planner</h3>
+                    <p data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted max-w-prose">
+                      Plan projects, track progress, and organize your next big idea.
+                    </p>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <button type="button" data-use-template="Project Planner" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container transition-colors duration-state-change">
+                      <span data-design-text-token="label-md">Use Template</span>
+                    </button>
+                    <button type="button" data-preview-template="Project Planner" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-surface border border-border font-label text-label-md text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                      <span data-design-text-token="label-md">Preview</span>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- Realistic Block-Based Document Preview -->
+                <div class="lg:col-span-5 rounded-lg bg-background border border-border p-4 flex flex-col gap-2.5" aria-hidden="true">
+                  <div class="flex items-center justify-between pb-2 border-b border-border-subtle">
+                    <div class="flex items-center gap-2">
+                      <span class="w-5 h-5 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+                        <i data-lucide="kanban" class="w-3 h-3"></i>
+                      </span>
+                      <span class="font-label text-label-sm text-on-surface">Q1 Launch Roadmap</span>
+                    </div>
+                    <span class="px-1.5 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">In Progress</span>
+                  </div>
+                  <div class="flex flex-col gap-1.5">
+                    <div class="flex items-center gap-2 text-on-surface">
+                      <i data-lucide="check-square" class="w-3.5 h-3.5 text-brand-indigo"></i>
+                      <span class="font-body text-body-sm">Define core milestones &amp; scope</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface">
+                      <i data-lucide="check-square" class="w-3.5 h-3.5 text-brand-indigo"></i>
+                      <span class="font-body text-body-sm">Assign owners and review dates</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-on-surface-muted">
+                      <i data-lucide="square" class="w-3.5 h-3.5"></i>
+                      <span class="font-body text-body-sm">Publish kickoff decision log</span>
+                    </div>
+                  </div>
+                  <div class="mt-1 p-2 rounded bg-surface border border-border-subtle flex items-center justify-between">
+                    <span class="font-label text-label-sm text-on-surface">Key Deliverable</span>
+                    <span class="font-body text-body-sm text-on-surface-muted tabular-nums">Dec 18</span>
+                  </div>
+                </div>
+              </article>
+            </section>
+
+            <!-- SEARCH, SORT & CATEGORY NAVIGATION -->
+            <section aria-label="Search and filter templates" class="flex flex-col gap-3">
+              <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" aria-hidden="true"></i>
+                  <input id="template-search-input" type="search" aria-label="Search templates" placeholder="Search templates..." class="w-full pl-9 pr-4 py-2 rounded bg-surface border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <select id="template-sort-select" aria-label="Sort templates" class="py-2 pl-3 pr-8 rounded bg-surface border border-border font-label text-label-sm text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                    <option value="popular">Sort: Popularity</option>
+                    <option value="recent-added">Sort: Recently added</option>
+                    <option value="recent-used">Sort: Recently used</option>
+                    <option value="alpha">Sort: Alphabetical</option>
+                  </select>
+
+                  <button id="filter-favorites-btn" type="button" aria-pressed="false" class="inline-flex items-center gap-1.5 px-3 py-2 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+                    <i data-lucide="star" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+                    <span>Favorites</span>
+                  </button>
+
+                  <button id="clear-filters-btn" type="button" class="hidden px-2.5 py-2 rounded font-label text-label-sm text-primary hover:bg-primary-container transition-colors duration-state-change">
+                    Clear filters
+                  </button>
+                </div>
+              </div>
+
+              <!-- Horizontal Category Selector -->
+              <div class="border-b border-border overflow-x-auto">
+                <nav aria-label="Template categories" class="flex items-center gap-5 min-w-max">
+                  <button type="button" data-category="All Templates" class="cat-tab pb-2.5 border-b-2 border-brand-indigo font-label text-label-md text-on-primary-container">All Templates</button>
+                  <button type="button" data-category="Productivity" class="cat-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface">Productivity</button>
+                  <button type="button" data-category="Education" class="cat-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface">Education</button>
+                  <button type="button" data-category="Development" class="cat-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface">Development</button>
+                  <button type="button" data-category="Business" class="cat-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface">Business</button>
+                  <button type="button" data-category="Content Creation" class="cat-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface">Content Creation</button>
+                  <button type="button" data-category="Personal" class="cat-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface">Personal</button>
+                </nav>
+              </div>
+            </section>
+
+            <!-- GALLERY TOOLBAR & STATE PREVIEW -->
+            <div class="flex items-center justify-between gap-2">
+              <p id="template-count-label" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">15 templates</p>
+              <div class="inline-flex items-center rounded border border-border bg-surface p-0.5" role="group" aria-label="Gallery state preview">
+                <button type="button" data-gallery-state="normal" class="gallery-state-btn px-2 py-0.5 rounded-sm font-label text-label-sm bg-primary-container text-on-primary-container">Gallery</button>
+                <button type="button" data-gallery-state="loading" class="gallery-state-btn px-2 py-0.5 rounded-sm font-label text-label-sm text-on-surface-muted hover:text-on-surface">Loading</button>
+                <button type="button" data-gallery-state="error" class="gallery-state-btn px-2 py-0.5 rounded-sm font-label text-label-sm text-on-surface-muted hover:text-on-surface">Error</button>
+              </div>
+            </div>
+
+            <!-- 3-COLUMN TEMPLATE GALLERY -->
+            <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md items-stretch">
+              <!-- Populated by script -->
+            </div>
+
+            <!-- LOADING SKELETON -->
+            <div id="templates-loading" class="hidden grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-md" aria-busy="true">
+              <div class="h-64 rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+                <div class="h-24 rounded bg-surface-subtle animate-pulse"></div>
+                <div class="h-4 w-2/3 rounded bg-surface-subtle animate-pulse"></div>
+                <div class="h-3 w-full rounded bg-surface-subtle animate-pulse"></div>
+              </div>
+              <div class="h-64 rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+                <div class="h-24 rounded bg-surface-subtle animate-pulse"></div>
+                <div class="h-4 w-2/3 rounded bg-surface-subtle animate-pulse"></div>
+                <div class="h-3 w-full rounded bg-surface-subtle animate-pulse"></div>
+              </div>
+              <div class="h-64 rounded-lg bg-surface border border-border p-4 flex flex-col gap-3">
+                <div class="h-24 rounded bg-surface-subtle animate-pulse"></div>
+                <div class="h-4 w-2/3 rounded bg-surface-subtle animate-pulse"></div>
+                <div class="h-3 w-full rounded bg-surface-subtle animate-pulse"></div>
+              </div>
+            </div>
+
+            <!-- EMPTY SEARCH / CATEGORY / FAVORITES STATE -->
+            <div id="templates-empty" class="hidden rounded-lg bg-surface border border-border py-12 px-6 text-center flex flex-col items-center">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-surface-subtle text-on-surface-muted mb-3">
+                <i data-lucide="layout-template" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <h3 id="templates-empty-title" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">No templates found</h3>
+              <p id="templates-empty-desc" data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted max-w-sm">
+                Try adjusting your search or clearing active category filters.
+              </p>
+              <button type="button" id="empty-reset-filters-btn" class="mt-4 px-4 py-2 rounded border border-border bg-surface font-label text-label-md text-on-surface hover:bg-surface-subtle">
+                Clear filters
+              </button>
+            </div>
+
+            <!-- LOADING ERROR STATE -->
+            <div id="templates-error" class="hidden rounded-lg bg-surface border border-danger py-10 px-6 text-center flex flex-col items-center">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-surface-subtle text-danger mb-3">
+                <i data-lucide="alert-circle" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Unable to load templates</h3>
+              <p data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted max-w-sm">
+                There was a problem fetching the template library. Please try again.
+              </p>
+              <button type="button" id="retry-load-btn" class="mt-4 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">
+                Retry
+              </button>
+            </div>
+          </div>
+
+          <!-- MY TEMPLATES VIEW (Alternate State) -->
+          <section id="my-templates-view" aria-labelledby="my-templates-heading" class="hidden flex-col gap-gutter-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <button id="back-to-gallery-btn" type="button" class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-muted hover:text-on-surface mb-1">
+                  <i data-lucide="arrow-left" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  <span>Back to Templates Gallery</span>
+                </button>
+                <h2 id="my-templates-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">My Templates</h2>
+              </div>
+              <button type="button" id="my-create-template-btn" class="self-start sm:self-auto inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">
+                <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span>Create Template</span>
+              </button>
+            </div>
+
+            <div id="my-templates-list" class="rounded-lg bg-surface border border-border divide-y divide-border-subtle">
+              <!-- Populated by script -->
+            </div>
+
+            <!-- Empty state: No custom templates yet -->
+            <div id="my-templates-empty" class="hidden rounded-lg bg-surface border border-border py-12 px-6 text-center flex flex-col items-center">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-surface-subtle text-on-surface-muted mb-3">
+                <i data-lucide="file-plus" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">No custom templates yet</h3>
+              <p data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted max-w-sm">
+                Turn your favorite pages into reusable templates.
+              </p>
+              <button type="button" id="empty-create-template-btn" class="mt-4 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">
+                Create Template
+              </button>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- TEMPLATE PREVIEW DIALOG -->
+  <div id="preview-modal" role="dialog" aria-modal="true" aria-labelledby="preview-modal-title" class="fixed inset-0 z-50 hidden flex items-center justify-center sm:p-4 bg-on-surface/30">
+    <div class="w-full h-full sm:h-auto sm:max-w-2xl sm:rounded-lg bg-surface border border-border flex flex-col justify-between overflow-y-auto shadow-sm">
+      <div class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span id="preview-modal-cat" class="px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Education</span>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">By Blocera</span>
+            </div>
+            <h2 id="preview-modal-title" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Study Notes</h2>
+            <p id="preview-modal-desc" data-design-text-token="body-md" class="mt-0.5 font-body text-body-md text-on-surface-muted">
+              Structure lecture notes, summaries, and important concepts.
+            </p>
+          </div>
+          <button id="close-preview-btn" type="button" aria-label="Close preview" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Large Document Preview showing Blocera block structure -->
+        <div class="rounded-lg bg-background border border-border p-4 sm:p-5 flex flex-col gap-3">
+          <div class="border-b border-border-subtle pb-2">
+            <p class="font-title text-title-sm text-on-surface" id="preview-doc-heading">Lecture 04 — Core Concepts &amp; Summary</p>
+            <p class="font-body text-body-sm text-on-surface-muted">Block types: Heading · Callout · Toggle List · Checklist</p>
+          </div>
+          <div class="p-3 rounded bg-primary-container border border-border">
+            <p class="font-label text-label-sm text-on-primary-container">Key Takeaway Block</p>
+            <p class="mt-0.5 font-body text-body-sm text-on-surface">Summarize the central thesis in 2–3 sentences immediately after class to strengthen recall.</p>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <p class="font-label text-label-sm text-on-surface">Core Definitions</p>
+            <ul class="list-disc pl-5 font-body text-body-sm text-on-surface-muted flex flex-col gap-1">
+              <li>Primary concept and governing principle</li>
+              <li>Supporting equations, examples, and edge cases</li>
+            </ul>
+          </div>
+          <div class="flex flex-col gap-1.5 pt-1">
+            <p class="font-label text-label-sm text-on-surface">Review Checklist</p>
+            <div class="flex items-center gap-2 font-body text-body-sm text-on-surface">
+              <i data-lucide="check-square" class="w-3.5 h-3.5 text-brand-indigo" aria-hidden="true"></i>
+              <span>Highlight open questions for office hours</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-gutter-md sm:px-gutter-lg py-3 border-t border-border bg-surface-subtle flex items-center justify-between gap-2">
+        <button id="preview-fav-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-background">
+          <i data-lucide="star" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>Save to Favorites</span>
+        </button>
+        <button id="preview-use-btn" type="button" class="px-4 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container">
+          Use Template
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- USE TEMPLATE FLOW MODAL -->
+  <div id="use-modal" role="dialog" aria-modal="true" aria-labelledby="use-modal-title" class="fixed inset-0 z-50 hidden flex items-center justify-center sm:p-4 bg-on-surface/30">
+    <form id="use-template-form" class="w-full h-full sm:h-auto sm:max-w-md sm:rounded-lg bg-surface border border-border flex flex-col justify-between shadow-sm">
+      <div class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h2 id="use-modal-title" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Create Page from Template</h2>
+            <p id="use-modal-subtitle" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Template: Project Planner</p>
+          </div>
+          <button id="close-use-btn" type="button" aria-label="Close modal" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-3">
+          <div>
+            <label for="new-page-title" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1">New page title</label>
+            <input id="new-page-title" type="text" required class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+          </div>
+
+          <div>
+            <label for="dest-workspace" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1">Destination workspace</label>
+            <select id="dest-workspace" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              <option value="Personal Workspace">Personal Workspace</option>
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="dest-notebook" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1">Notebook</label>
+              <select id="dest-notebook" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                <option value="University">University</option>
+                <option value="Development">Development</option>
+                <option value="Content Creation">Content Creation</option>
+              </select>
+            </div>
+            <div>
+              <label for="dest-folder" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1">Folder</label>
+              <select id="dest-folder" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                <option value="General">General</option>
+                <option value="Projects">Projects</option>
+                <option value="Physics">Physics</option>
+                <option value="AI Research">AI Research</option>
+              </select>
+            </div>
+          </div>
+
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+            This template will be copied into a new page. The original template will remain unchanged.
+          </p>
+        </div>
+      </div>
+
+      <div class="px-gutter-md sm:px-gutter-lg py-3 border-t border-border bg-surface-subtle flex items-center justify-end gap-2">
+        <button id="cancel-use-btn" type="button" class="px-3.5 py-1.5 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-background">Cancel</button>
+        <button type="submit" class="px-4 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container">Create Page</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- TEMPLATE CONTEXT MENU -->
+  <div id="tpl-context-menu" role="menu" class="fixed z-40 hidden w-48 rounded-lg bg-surface border border-border py-1 shadow-sm">
+    <button type="button" role="menuitem" data-tpl-ctx="preview" class="w-full px-3 py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="eye" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+      <span>Preview</span>
+    </button>
+    <button type="button" role="menuitem" data-tpl-ctx="use" class="w-full px-3 py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="file-plus" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+      <span>Use Template</span>
+    </button>
+    <button type="button" role="menuitem" data-tpl-ctx="fav" class="w-full px-3 py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="star" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+      <span>Toggle Favorite</span>
+    </button>
+    <button type="button" role="menuitem" data-tpl-ctx="duplicate" class="w-full px-3 py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="copy" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+      <span>Save to My Templates</span>
+    </button>
+  </div>
+
+  <!-- QUIET TOAST -->
+  <div id="toast-banner" role="status" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-lg bg-on-surface text-surface font-label text-label-sm shadow-sm">
+    <span id="toast-text">Page created from template</span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const TEMPLATES = [
+        { name: 'Daily Planner', category: 'Productivity', desc: 'Organize daily tasks, priorities, and goals.', icon: 'calendar-check', author: 'Blocera', popular: 95, recentAdded: 5, recentUsed: 12, fav: true },
+        { name: 'Weekly Review', category: 'Productivity', desc: 'Review progress, reflect, and plan the week ahead.', icon: 'calendar-range', author: 'Blocera', popular: 88, recentAdded: 8, recentUsed: 7, fav: false },
+        { name: 'Project Planner', category: 'Productivity', desc: 'Manage project tasks, milestones, and decisions.', icon: 'kanban', author: 'Blocera', popular: 98, recentAdded: 2, recentUsed: 15, fav: true },
+
+        { name: 'Study Notes', category: 'Education', desc: 'Structure lecture notes, summaries, and important concepts.', icon: 'book-open', author: 'Blocera', popular: 94, recentAdded: 1, recentUsed: 14, fav: true },
+        { name: 'Exam Preparation', category: 'Education', desc: 'Organize subjects, revision topics, and practice questions.', icon: 'graduation-cap', author: 'Blocera', popular: 82, recentAdded: 10, recentUsed: 6, fav: false },
+        { name: 'Research Notes', category: 'Education', desc: 'Collect sources, observations, findings, and conclusions.', icon: 'microscope', author: 'Blocera', popular: 86, recentAdded: 6, recentUsed: 9, fav: false },
+
+        { name: 'Coding Documentation', category: 'Development', desc: 'Document code, technical concepts, and implementation decisions.', icon: 'code-2', author: 'Blocera', popular: 91, recentAdded: 4, recentUsed: 11, fav: false },
+        { name: 'Bug Tracker', category: 'Development', desc: 'Track issues, reproduction steps, priorities, and resolutions.', icon: 'bug', author: 'Blocera', popular: 84, recentAdded: 11, recentUsed: 4, fav: false },
+        { name: 'Technical Learning Roadmap', category: 'Development', desc: 'Plan learning goals, resources, and development progress.', icon: 'milestone', author: 'Blocera', popular: 79, recentAdded: 12, recentUsed: 3, fav: false },
+
+        { name: 'YouTube Video Planner', category: 'Content Creation', desc: 'Plan video ideas, scripts, production, and publishing.', icon: 'video', author: 'Blocera', popular: 89, recentAdded: 3, recentUsed: 10, fav: false },
+        { name: 'Content Calendar', category: 'Content Creation', desc: 'Organize content ideas and publishing schedules.', icon: 'calendar-days', author: 'Blocera', popular: 85, recentAdded: 9, recentUsed: 5, fav: false },
+        { name: 'Content Research', category: 'Content Creation', desc: 'Collect references, audience insights, and creative ideas.', icon: 'sparkles', author: 'Blocera', popular: 76, recentAdded: 14, recentUsed: 2, fav: false },
+
+        { name: 'Business Idea Canvas', category: 'Business', desc: 'Explore customer problems, solutions, and opportunities.', icon: 'briefcase', author: 'Blocera', popular: 81, recentAdded: 13, recentUsed: 1, fav: false },
+        { name: 'Meeting Notes', category: 'Business', desc: 'Capture agendas, decisions, and action items.', icon: 'clipboard-list', author: 'Blocera', popular: 93, recentAdded: 7, recentUsed: 13, fav: true },
+        { name: 'Product Requirements Document', category: 'Business', desc: 'Document product goals, features, requirements, and scope.', icon: 'file-check', author: 'Blocera', popular: 90, recentAdded: 15, recentUsed: 8, fav: false }
+      ];
+
+      let myTemplates = [
+        { id: 'mt1', name: 'Weekly Sprint Sync', updated: '2 days ago', uses: 14 },
+        { id: 'mt2', name: 'Physics Lab Report', updated: '1 week ago', uses: 6 }
+      ];
+
+      let activeCategory = 'All Templates';
+      let searchQuery = '';
+      let sortBy = 'popular';
+      let favoritesOnly = false;
+      let activePreviewTpl = null;
+      let activeContextTpl = null;
+
+      // Sidebar drawer
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      document.getElementById('open-sidebar-btn').addEventListener('click', () => {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      });
+      const closeSidebar = () => {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      };
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+      backdrop.addEventListener('click', closeSidebar);
+
+      // Toast
+      const toastEl = document.getElementById('toast-banner');
+      const toastText = document.getElementById('toast-text');
+      let toastTimer = null;
+      const showToast = (msg) => {
+        toastText.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+      };
+
+      // Render Gallery
+      const gridEl = document.getElementById('templates-grid');
+      const emptyEl = document.getElementById('templates-empty');
+      const countEl = document.getElementById('template-count-label');
+      const clearBtn = document.getElementById('clear-filters-btn');
+
+      const renderGallery = () => {
+        let list = TEMPLATES.filter(t => {
+          const matchCat = activeCategory === 'All Templates' || t.category === activeCategory;
+          const matchFav = !favoritesOnly || t.fav;
+          const q = searchQuery.toLowerCase();
+          const matchQ = !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.category.toLowerCase().includes(q);
+          return matchCat && matchFav && matchQ;
+        });
+
+        if (sortBy === 'popular') list.sort((a, b) => b.popular - a.popular);
+        else if (sortBy === 'recent-added') list.sort((a, b) => a.recentAdded - b.recentAdded);
+        else if (sortBy === 'recent-used') list.sort((a, b) => b.recentUsed - a.recentUsed);
+        else if (sortBy === 'alpha') list.sort((a, b) => a.name.localeCompare(b.name));
+
+        const hasFilters = activeCategory !== 'All Templates' || favoritesOnly || searchQuery.length > 0;
+        clearBtn.classList.toggle('hidden', !hasFilters);
+
+        countEl.textContent = `${list.length} template${list.length === 1 ? '' : 's'}`;
+        emptyEl.classList.toggle('hidden', list.length > 0);
+        gridEl.classList.toggle('hidden', list.length === 0);
+
+        if (list.length === 0) {
+          document.getElementById('templates-empty-title').textContent = favoritesOnly ? 'No favorite templates yet' : 'No templates found';
+          document.getElementById('templates-empty-desc').textContent = favoritesOnly
+            ? 'Star templates you use often to keep them here.'
+            : 'No templates matched your current search or category.';
+          return;
+        }
+
+        gridEl.innerHTML = list.map(t => `
+          <article class="group h-full rounded-lg bg-surface border border-border hover:border-on-surface-muted p-4 flex flex-col justify-between gap-3 transition-colors duration-state-change">
+            <div class="flex flex-col gap-3">
+              <!-- Mini Block-Based Document Preview Thumbnail -->
+              <button type="button" data-preview-template="${t.name}" class="w-full text-left rounded bg-background border border-border-subtle p-3 flex flex-col gap-1.5 hover:border-border transition-colors">
+                <div class="flex items-center justify-between">
+                  <span class="w-16 h-2 rounded-sm bg-on-surface/20"></span>
+                  <span class="w-6 h-2 rounded-sm bg-primary-container"></span>
+                </div>
+                <span class="w-full h-1.5 rounded-sm bg-border"></span>
+                <span class="w-4/5 h-1.5 rounded-sm bg-border"></span>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <span class="w-2.5 h-2.5 rounded-sm border border-brand-indigo"></span>
+                  <span class="w-20 h-1.5 rounded-sm bg-border"></span>
+                </div>
+              </button>
+
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-7 h-7 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <i data-lucide="${t.icon}" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </span>
+                  <h3 class="font-title text-title-sm text-on-surface truncate">${t.name}</h3>
+                </div>
+                <div class="flex items-center gap-0.5 shrink-0">
+                  <button type="button" data-toggle-fav="${t.name}" aria-label="Favorite ${t.name}" class="p-1 rounded ${t.fav ? 'text-brand-indigo' : 'text-on-surface-muted hover:text-brand-indigo'}">
+                    <i data-lucide="star" class="w-3.5 h-3.5 ${t.fav ? 'fill-current' : ''}" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" data-tpl-menu="${t.name}" aria-label="More options for ${t.name}" class="p-1 rounded text-on-surface-muted hover:text-on-surface">
+                    <i data-lucide="more-horizontal" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </div>
+
+              <p class="font-body text-body-sm text-on-surface-muted line-clamp-2">${t.desc}</p>
+            </div>
+
+            <div class="pt-3 border-t border-border-subtle flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface truncate">${t.category}</span>
+                <span class="font-body text-body-sm text-on-surface-muted shrink-0">${t.author}</span>
+              </div>
+              <button type="button" data-use-template="${t.name}" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container shrink-0 transition-colors duration-state-change">
+                Use Template
+              </button>
+            </div>
+          </article>
+        `).join('');
+
+        lucide.createIcons();
+      };
+
+      // Category Tabs
+      document.querySelectorAll('.cat-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          activeCategory = tab.dataset.category;
+          document.querySelectorAll('.cat-tab').forEach(t => {
+            const active = t === tab;
+            t.classList.toggle('border-brand-indigo', active);
+            t.classList.toggle('text-on-primary-container', active);
+            t.classList.toggle('border-transparent', !active);
+            t.classList.toggle('text-on-surface-muted', !active);
+          });
+          renderGallery();
+        });
+      });
+
+      // Search & Sort & Fav filter
+      document.getElementById('template-search-input').addEventListener('input', (e) => {
+        searchQuery = e.target.value.trim();
+        renderGallery();
+      });
+      document.getElementById('template-sort-select').addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        renderGallery();
+      });
+      const favFilterBtn = document.getElementById('filter-favorites-btn');
+      favFilterBtn.addEventListener('click', () => {
+        favoritesOnly = !favoritesOnly;
+        favFilterBtn.setAttribute('aria-pressed', String(favoritesOnly));
+        favFilterBtn.classList.toggle('bg-primary-container', favoritesOnly);
+        favFilterBtn.classList.toggle('text-on-primary-container', favoritesOnly);
+        renderGallery();
+      });
+
+      const resetFilters = () => {
+        activeCategory = 'All Templates';
+        searchQuery = '';
+        favoritesOnly = false;
+        document.getElementById('template-search-input').value = '';
+        favFilterBtn.setAttribute('aria-pressed', 'false');
+        favFilterBtn.classList.remove('bg-primary-container', 'text-on-primary-container');
+        document.querySelectorAll('.cat-tab').forEach(t => {
+          const active = t.dataset.category === 'All Templates';
+          t.classList.toggle('border-brand-indigo', active);
+          t.classList.toggle('text-on-primary-container', active);
+          t.classList.toggle('border-transparent', !active);
+          t.classList.toggle('text-on-surface-muted', !active);
+        });
+        renderGallery();
+      };
+      clearBtn.addEventListener('click', resetFilters);
+      document.getElementById('empty-reset-filters-btn').addEventListener('click', resetFilters);
+
+      // Gallery State Preview (Gallery / Loading / Error)
+      const loadingEl = document.getElementById('templates-loading');
+      const errorEl = document.getElementById('templates-error');
+      const setGalleryState = (state) => {
+        document.querySelectorAll('.gallery-state-btn').forEach(b => {
+          const active = b.dataset.galleryState === state;
+          b.classList.toggle('bg-primary-container', active);
+          b.classList.toggle('text-on-primary-container', active);
+          b.classList.toggle('text-on-surface-muted', !active);
+        });
+        gridEl.classList.toggle('hidden', state !== 'normal');
+        loadingEl.classList.toggle('hidden', state !== 'loading');
+        loadingEl.classList.toggle('grid', state === 'loading');
+        errorEl.classList.toggle('hidden', state !== 'error');
+        if (state === 'normal') renderGallery();
+        else emptyEl.classList.add('hidden');
+      };
+      document.querySelectorAll('.gallery-state-btn').forEach(b => b.addEventListener('click', () => setGalleryState(b.dataset.galleryState)));
+      document.getElementById('retry-load-btn').addEventListener('click', () => setGalleryState('normal'));
+
+      // My Templates View
+      const galleryView = document.getElementById('gallery-view');
+      const myView = document.getElementById('my-templates-view');
+      const myList = document.getElementById('my-templates-list');
+      const myEmpty = document.getElementById('my-templates-empty');
+
+      const renderMyTemplates = () => {
+        myEmpty.classList.toggle('hidden', myTemplates.length > 0);
+        myList.classList.toggle('hidden', myTemplates.length === 0);
+        myList.innerHTML = myTemplates.map(m => `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-label text-label-md text-on-surface">${m.name}</p>
+              <p class="font-body text-body-sm text-on-surface-muted tabular-nums">Updated ${m.updated} · Used ${m.uses} times</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-use-template="${m.name}" class="px-2.5 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container">Use</button>
+              <button type="button" data-mt-dup="${m.id}" class="px-2.5 py-1 rounded border border-border bg-surface font-label text-label-sm text-on-surface hover:bg-surface-subtle">Duplicate</button>
+              <button type="button" data-mt-del="${m.id}" class="px-2.5 py-1 rounded border border-border bg-surface font-label text-label-sm text-danger hover:bg-surface-subtle">Delete</button>
+            </div>
+          </div>
+        `).join('');
+      };
+
+      const showMyTemplates = (show) => {
+        galleryView.classList.toggle('hidden', show);
+        myView.classList.toggle('hidden', !show);
+        myView.classList.toggle('flex', show);
+        if (show) renderMyTemplates();
+      };
+      document.getElementById('toggle-my-templates-btn').addEventListener('click', () => showMyTemplates(myView.classList.contains('hidden')));
+      document.getElementById('back-to-gallery-btn').addEventListener('click', () => showMyTemplates(false));
+
+      const createCustomTemplate = () => {
+        myTemplates.unshift({ id: 'mt' + Date.now(), name: `Custom Template ${myTemplates.length + 1}`, updated: 'Just now', uses: 0 });
+        showMyTemplates(true);
+        showToast('Custom template created');
+      };
+      document.getElementById('create-template-btn').addEventListener('click', createCustomTemplate);
+      document.getElementById('my-create-template-btn').addEventListener('click', createCustomTemplate);
+      document.getElementById('empty-create-template-btn').addEventListener('click', createCustomTemplate);
+
+      myList.addEventListener('click', (e) => {
+        const dupId = e.target.closest('[data-mt-dup]')?.dataset.mtDup;
+        const delId = e.target.closest('[data-mt-del]')?.dataset.mtDel;
+        if (dupId) {
+          const item = myTemplates.find(m => m.id === dupId);
+          if (item) {
+            myTemplates.unshift({ id: 'mt' + Date.now(), name: `${item.name} (Copy)`, updated: 'Just now', uses: 0 });
+            renderMyTemplates();
+            showToast('Template duplicated');
+          }
+        }
+        if (delId) {
+          myTemplates = myTemplates.filter(m => m.id !== delId);
+          renderMyTemplates();
+          showToast('Template deleted');
+        }
+      });
+
+      // Preview Modal & Use Template Modal
+      const previewModal = document.getElementById('preview-modal');
+      const useModal = document.getElementById('use-modal');
+
+      const openPreview = (name) => {
+        const t = TEMPLATES.find(x => x.name === name) || TEMPLATES[3];
+        activePreviewTpl = t;
+        document.getElementById('preview-modal-title').textContent = t.name;
+        document.getElementById('preview-modal-cat').textContent = t.category;
+        document.getElementById('preview-modal-desc').textContent = t.desc;
+        document.getElementById('preview-doc-heading').textContent = `${t.name} — Starter Structure`;
+        previewModal.classList.remove('hidden');
+      };
+
+      const openUseModal = (name) => {
+        document.getElementById('use-modal-subtitle').textContent = `Template: ${name}`;
+        document.getElementById('new-page-title').value = name;
+        useModal.classList.remove('hidden');
+      };
+
+      document.getElementById('close-preview-btn').addEventListener('click', () => previewModal.classList.add('hidden'));
+      document.getElementById('preview-use-btn').addEventListener('click', () => {
+        previewModal.classList.add('hidden');
+        if (activePreviewTpl) openUseModal(activePreviewTpl.name);
+      });
+      document.getElementById('preview-fav-btn').addEventListener('click', () => {
+        if (activePreviewTpl) {
+          activePreviewTpl.fav = !activePreviewTpl.fav;
+          renderGallery();
+          showToast(activePreviewTpl.fav ? 'Saved to favorites' : 'Removed from favorites');
+        }
+      });
+
+      document.getElementById('close-use-btn').addEventListener('click', () => useModal.classList.add('hidden'));
+      document.getElementById('cancel-use-btn').addEventListener('click', () => useModal.classList.add('hidden'));
+      document.getElementById('use-template-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const title = document.getElementById('new-page-title').value.trim();
+        const nb = document.getElementById('dest-notebook').value;
+        useModal.classList.add('hidden');
+        showToast(`Created "${title}" in ${nb}`);
+      });
+
+      // Delegated clicks for cards & context menu
+      const ctxMenu = document.getElementById('tpl-context-menu');
+      document.addEventListener('click', (e) => {
+        const prevName = e.target.closest('[data-preview-template]')?.dataset.previewTemplate;
+        if (prevName) { openPreview(prevName); return; }
+
+        const useName = e.target.closest('[data-use-template]')?.dataset.useTemplate;
+        if (useName) { openUseModal(useName); return; }
+
+        const favName = e.target.closest('[data-toggle-fav]')?.dataset.toggleFav;
+        if (favName) {
+          const t = TEMPLATES.find(x => x.name === favName);
+          if (t) { t.fav = !t.fav; renderGallery(); }
+          return;
+        }
+
+        const menuBtn = e.target.closest('[data-tpl-menu]');
+        if (menuBtn) {
+          e.stopPropagation();
+          activeContextTpl = menuBtn.dataset.tplMenu;
+          const rect = menuBtn.getBoundingClientRect();
+          ctxMenu.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - 160)}px`;
+          ctxMenu.style.left = `${Math.max(8, rect.right - 192)}px`;
+          ctxMenu.classList.remove('hidden');
+          return;
+        }
+        if (!ctxMenu.contains(e.target)) ctxMenu.classList.add('hidden');
+      });
+
+      ctxMenu.addEventListener('click', (e) => {
+        const act = e.target.closest('[data-tpl-ctx]')?.dataset.tplCtx;
+        if (!act || !activeContextTpl) return;
+        ctxMenu.classList.add('hidden');
+        if (act === 'preview') openPreview(activeContextTpl);
+        else if (act === 'use') openUseModal(activeContextTpl);
+        else if (act === 'fav') {
+          const t = TEMPLATES.find(x => x.name === activeContextTpl);
+          if (t) { t.fav = !t.fav; renderGallery(); }
+        } else if (act === 'duplicate') {
+          myTemplates.unshift({ id: 'mt' + Date.now(), name: activeContextTpl, updated: 'Just now', uses: 0 });
+          showToast('Saved to My Templates');
+        }
+      });
+
+      renderGallery();
+      lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>

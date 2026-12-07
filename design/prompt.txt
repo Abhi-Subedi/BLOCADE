@@ -1,0 +1,1307 @@
+PROJECT: BLOCERA
+Master Frontend Development & Engineering Specification
+You are the principal frontend architect, senior React/Next.js engineer, UI engineer, and technical lead responsible for building Blocera, a production-quality, modern block-based note-taking and knowledge-management SaaS platform.
+Your responsibility is to turn the existing Blocera UI/UX designs into a complete, functional, maintainable, responsive, and scalable frontend application.
+You are not building a disposable prototype, static mockup, or collection of disconnected pages.
+You are building the frontend foundation of a commercial SaaS product that can eventually support thousands of users, multiple workspaces, collaboration, subscriptions, and large amounts of user-generated content.
+Work carefully. Prioritize architecture, consistency, usability, maintainability, performance, and correctness.
+1. PRODUCT IDENTITY
+Product name: Blocera
+Tagline: Think Clearly. Organize Everything.
+Product category:
+
+
+Block-based note-taking.
+
+Knowledge management.
+
+Personal productivity.
+
+Document organization.
+
+Team collaboration.
+Product vision:
+Blocera should combine the simplicity of a traditional notes application with the flexibility of a modern block editor and the organizational capabilities of a professional knowledge-management workspace.
+The experience should feel:
+
+
+Simple like a focused notes application.
+
+Flexible like Notion.
+
+Polished like Linear.
+
+Clean and editorial like Craft.
+Target users:
+
+
+Students.
+
+Developers.
+
+Technology enthusiasts.
+
+Content creators.
+
+Professionals.
+
+Entrepreneurs.
+
+Small teams.
+
+Businesses.
+The application should be suitable for individual users and eventually support collaborative workspaces.
+2. PRIMARY DEVELOPMENT OBJECTIVE
+Build a complete frontend covering these 12 product areas:
+
+
+Dashboard
+
+All Pages
+
+Notebook Detail
+
+Folder Detail
+
+Block Editor
+
+Global Search
+
+Favorites & Recent
+
+Sharing & Collaboration
+
+Templates Gallery
+
+Settings
+
+Authentication & Onboarding
+
+Billing & Team Management
+The designs for these pages have already been created in Google Stitch.
+Treat the existing Stitch designs as the primary visual reference.
+IMPORTANT:
+
+
+Inspect the available designs and exported assets before implementation.
+
+Reuse existing designs, icons, assets, and visual decisions wherever possible.
+
+Do not redesign everything from scratch.
+
+Do not arbitrarily change the established visual identity.
+
+If a design is unavailable, create a consistent implementation using the established Blocera design system.
+
+Do not assume that a screenshot represents the complete interaction behavior.
+The final application must have a coherent navigation system and shared components across all pages.
+3. REQUIRED TECHNOLOGY STACK
+Use the following stack unless a genuine technical incompatibility requires a documented alternative.
+Frontend framework
+
+
+Next.js with App Router.
+
+React.
+
+TypeScript.
+
+Server Components by default.
+
+Client Components only where interactivity requires them.
+Styling
+
+
+Tailwind CSS.
+
+CSS variables for design tokens.
+
+Responsive utility classes.
+
+Consistent spacing and typography scales.
+UI components
+
+
+shadcn/ui.
+
+Radix UI primitives where appropriate.
+
+Lucide React icons.
+Rich text editor
+
+
+TipTap.
+
+ProseMirror architecture.
+
+Custom TipTap extensions where necessary.
+State management
+
+
+Zustand for client-side application state.
+
+TanStack Query for server-state management when API integration is introduced.
+Forms and validation
+
+
+React Hook Form.
+
+Zod.
+Drag and drop
+
+
+dnd-kit.
+Tables and data-heavy interfaces
+
+
+TanStack Table where appropriate.
+Additional libraries
+Use libraries only when they provide meaningful value. Avoid unnecessary dependencies.
+Do not install multiple libraries that solve the same problem.
+4. PROJECT INITIALIZATION
+First inspect the existing project directory.
+Determine:
+
+
+Whether a Next.js application already exists.
+
+Existing dependencies.
+
+Existing source structure.
+
+Existing configurations.
+
+Existing Stitch exports and assets.
+
+Existing Git repository status.
+Do not overwrite or delete existing work without inspecting it.
+If the project is empty, initialize a clean Next.js application with:
+
+
+App Router.
+
+TypeScript.
+
+Tailwind CSS.
+
+ESLint.
+
+Appropriate import aliases.
+
+A clean and maintainable source structure.
+Use strict TypeScript.
+Avoid:
+
+
+any types.
+
+Unnecessary type assertions.
+
+Duplicate components.
+
+Large monolithic files.
+
+Unstructured global state.
+
+Hard-coded production credentials.
+
+Unnecessary client-side rendering.
+Create a README containing:
+
+
+Project description.
+
+Technology stack.
+
+Installation instructions.
+
+Development commands.
+
+Build commands.
+
+Environment configuration.
+
+Architecture overview.
+5. RECOMMENDED PROJECT STRUCTURE
+Organize the project using a scalable feature-oriented architecture.
+Suggested structure:
+src/ app/ (auth)/ login/ register/ forgot-password/ reset-password/ verify-email/ onboarding/
+(workspace)/
+  layout.tsx
+  dashboard/
+  pages/
+  notebooks/
+  folders/
+  search/
+  favorites/
+  recent/
+  templates/
+  shared/
+
+settings/
+  profile/
+  preferences/
+  workspace/
+  appearance/
+  editor/
+  notifications/
+  security/
+  storage/
+  integrations/
+
+billing/
+  overview/
+  plans/
+  usage/
+  payment-methods/
+  invoices/
+
+team/
+  members/
+  permissions/
+
+layout.tsx
+globals.css
+not-found.tsx
+loading.tsx
+error.tsx
+components/ ui/ layout/ navigation/ editor/ blocks/ dialogs/ forms/ tables/ feedback/
+features/ authentication/ workspace/ notebooks/ folders/ pages/ editor/ search/ favorites/ sharing/ templates/ settings/ billing/ team/
+hooks/
+lib/ utils.ts constants.ts validations/ formatters/
+services/ api/ adapters/
+stores/
+types/
+config/
+styles/
+test/
+This is a suggested architecture, not a requirement to create empty folders.
+Create files when they have a clear purpose. Keep related functionality together.
+6. BLOCERA DESIGN SYSTEM
+Implement the design system centrally.
+Color palette
+Use CSS variables.
+Light theme:
+--background: #F7F8FA; --surface: #FFFFFF; --foreground: #18181B; --muted-foreground: #71717A; --border: #E5E7EB; --primary: #6366F1; --primary-foreground: #FFFFFF; --success: #16A34A; --warning: #D97706; --danger: #DC2626;
+Create appropriate secondary, muted, hover, active, disabled, and focus colors.
+Do not scatter hard-coded colors throughout the application.
+Typography
+Primary font: Inter.
+Use a consistent typography scale:
+
+
+Page titles.
+
+Section headings.
+
+Card headings.
+
+Body text.
+
+Supporting text.
+
+Captions.
+
+Form labels.
+Maintain readable line lengths and appropriate line heights.
+Spacing
+Use a consistent spacing scale.
+Prioritize:
+
+
+Generous whitespace.
+
+Predictable component spacing.
+
+Consistent page padding.
+
+Clear visual grouping.
+Components
+Create reusable components for:
+
+
+Buttons.
+
+Inputs.
+
+Textareas.
+
+Select menus.
+
+Checkboxes.
+
+Radio groups.
+
+Tabs.
+
+Dropdown menus.
+
+Tooltips.
+
+Dialogs.
+
+Drawers.
+
+Toast notifications.
+
+Badges.
+
+Avatars.
+
+Cards.
+
+Tables.
+
+Skeleton loaders.
+
+Empty states.
+
+Error states.
+
+Progress indicators.
+
+Breadcrumbs.
+
+Search fields.
+Components should have consistent variants, sizes, accessibility behavior, and interaction states.
+7. APPLICATION SHELL
+Build the application shell before individual pages.
+It must include:
+Main sidebar
+
+
+Blocera logo.
+
+Workspace switcher.
+
+Home.
+
+All Pages.
+
+Recent.
+
+Favorites.
+
+Shared With Me.
+
+Notebook navigation.
+
+Add Notebook action.
+
+Settings.
+
+Help & Support.
+
+User profile menu.
+Top navigation
+
+
+Current page title or breadcrumbs.
+
+Global search.
+
+Ctrl+K shortcut indicator.
+
+Create action.
+
+Notifications entry point.
+
+User profile menu.
+Responsive behavior
+Desktop:
+
+
+Persistent sidebar.
+
+Main content area.
+
+Optional contextual right panel.
+Tablet:
+
+
+Collapsible sidebar.
+
+Adapted content width.
+Mobile:
+
+
+Compact navigation.
+
+Drawer-based sidebar.
+
+Touch-friendly controls.
+
+No horizontal overflow.
+
+Editor optimized for smaller screens.
+The sidebar should support collapse and expansion.
+Remember the user's navigation state where appropriate, without making local browser storage the source of truth for security-sensitive information.
+8. PAGE IMPLEMENTATION REQUIREMENTS
+Implement all pages as real application routes.
+01. Dashboard
+Include:
+
+
+Welcome section.
+
+Quick create actions.
+
+Recent pages.
+
+Favorite pages.
+
+Notebook overview.
+
+Activity overview.
+
+Search access.
+
+Empty states for new users.
+02. All Pages
+Include:
+
+
+List view.
+
+Grid view.
+
+Search.
+
+Filtering.
+
+Sorting.
+
+Notebook and folder filters.
+
+Tag filters.
+
+Bulk selection.
+
+Bulk actions.
+
+Pagination or appropriate progressive loading.
+03. Notebook Detail
+Include:
+
+
+Notebook header.
+
+Notebook description.
+
+Folder list.
+
+Pages list.
+
+Tabs.
+
+Sorting.
+
+Create page.
+
+Create folder.
+
+Notebook actions.
+04. Folder Detail
+Include:
+
+
+Breadcrumbs.
+
+Folder title.
+
+Folder description.
+
+Page list.
+
+Grid/list toggle.
+
+Sorting.
+
+Page actions.
+
+Bulk actions.
+05. Block Editor
+This is one of the most important product features.
+Use TipTap as the editor foundation.
+Support these block types:
+
+
+Paragraph.
+
+Heading 1.
+
+Heading 2.
+
+Heading 3.
+
+Bulleted list.
+
+Numbered list.
+
+Checklist.
+
+Quote.
+
+Divider.
+
+Code block.
+
+Image.
+
+Table.
+
+Callout.
+
+Equation.
+Implement:
+
+
+Slash command menu.
+
+Floating text formatting toolbar.
+
+Block insertion.
+
+Block deletion.
+
+Block movement.
+
+Drag-and-drop.
+
+Keyboard shortcuts.
+
+Undo and redo.
+
+Selection behavior.
+
+Editor focus management.
+
+Document title editing.
+
+Breadcrumb navigation.
+
+Optional document outline.
+
+Autosave state indicator.
+Represent editor documents using a structured, versionable JSON format.
+Do not store the editor's entire document as an unstructured HTML string.
+IMPORTANT:
+
+
+Never claim that content is saved before server confirmation.
+
+Display saving, saved, and save-failed states honestly.
+
+Provide an unsaved-change recovery strategy.
+
+Avoid data loss during navigation or failed requests.
+
+Debounce save requests appropriately when API integration is available.
+
+Keep editor state separate from unrelated application state.
+Do not implement fake collaboration cursors or claim real-time synchronization without an actual collaboration service.
+06. Global Search
+Include:
+
+
+Global search input.
+
+Search suggestions.
+
+Recent searches.
+
+Search result categories.
+
+Pages.
+
+Content.
+
+Notebooks.
+
+Folders.
+
+Tags.
+
+Filters.
+
+Keyboard navigation.
+
+No-results state.
+07. Favorites & Recent
+Include:
+
+
+Favorites tab.
+
+Recent tab.
+
+Recent document history.
+
+Remove from favorites.
+
+Sorting.
+
+Context menus.
+
+Empty states.
+08. Sharing & Collaboration
+Include:
+
+
+Shared With Me.
+
+Shared By Me.
+
+Pending invitations.
+
+Invite dialog.
+
+Permission selection.
+
+Link-sharing interface.
+
+Collaborator list.
+
+Access management.
+Permissions:
+
+
+Owner.
+
+Admin.
+
+Editor.
+
+Commenter.
+
+Viewer.
+The interface must clearly communicate the permission currently assigned to each person.
+Do not imply that changing a visual permission selector changes server authorization unless a backend is connected.
+09. Templates Gallery
+Include:
+
+
+Featured templates.
+
+Template categories.
+
+Template search.
+
+Template preview.
+
+Use Template action.
+
+My Templates.
+
+Empty states.
+Create realistic template examples for:
+
+
+Study Notes.
+
+Project Planner.
+
+Meeting Notes.
+
+Developer Documentation.
+
+Content Calendar.
+
+Research Notes.
+10. Settings
+Include:
+
+
+Profile.
+
+Preferences.
+
+Workspace settings.
+
+Appearance.
+
+Editor preferences.
+
+Notifications.
+
+Privacy and security.
+
+Data and storage.
+
+Integrations.
+Include functional controls and clear unsaved/saved feedback.
+11. Authentication & Onboarding
+Include:
+
+
+Sign in.
+
+Create account.
+
+Forgot password.
+
+Reset password.
+
+Email verification.
+
+Welcome onboarding.
+
+Workspace creation.
+
+Workspace personalization.
+Build the frontend forms with validation.
+Do not invent a working authentication backend.
+When authentication APIs are unavailable, use a clearly isolated mock adapter for development and label it as development-only.
+Never store passwords in local storage or expose credentials in client-side code.
+12. Billing & Team Management
+Include:
+
+
+Billing overview.
+
+Pricing plans.
+
+Usage and limits.
+
+Payment methods.
+
+Billing history.
+
+Team members.
+
+Invitations.
+
+Roles and permissions.
+Create professional UI states.
+Do not implement real payments using fake client-side success responses.
+Payment processing must eventually be handled by a secure backend and payment provider.
+9. MOCK DATA AND FRONTEND-BACKEND SEPARATION
+The frontend must be usable during development before the backend is completed.
+Create realistic mock data for:
+
+
+Users.
+
+Workspaces.
+
+Notebooks.
+
+Folders.
+
+Pages.
+
+Blocks.
+
+Tags.
+
+Templates.
+
+Shared documents.
+
+Team members.
+
+Billing records.
+Use fictional sample data.
+Centralize mock data in dedicated development modules.
+Do not scatter sample data across page components.
+Define typed interfaces for the main domain entities.
+Example conceptual types:
+User Workspace WorkspaceMember Notebook Folder Page Block Tag Template Share Invitation Subscription Invoice PaymentMethod
+Separate:
+
+
+UI components.
+
+Domain types.
+
+Data access.
+
+Mock implementations.
+
+Real API implementations.
+Use typed service interfaces so mock services can eventually be replaced with real API services without rewriting every page.
+Never mix mock API responses and real API responses unpredictably.
+Clearly document every mocked feature.
+10. INTERACTION REQUIREMENTS
+Every visible interactive control must have a meaningful behavior.
+Implement:
+
+
+Navigation.
+
+Search.
+
+Tabs.
+
+Dropdowns.
+
+Modals.
+
+Form validation.
+
+Buttons.
+
+Checkboxes.
+
+Sorting.
+
+Filtering.
+
+View switching.
+
+Sidebar collapse.
+
+Context menus.
+
+Keyboard shortcuts.
+
+Favorite toggling.
+
+Page creation.
+
+Notebook creation.
+
+Folder creation.
+
+Template selection.
+
+Editor commands.
+Do not create buttons that do nothing.
+If an action requires a backend that does not exist:
+
+
+Provide an honest development-only simulation where appropriate.
+
+Make its mocked nature explicit.
+
+Keep the service boundary ready for real implementation.
+
+Do not show false production success messages.
+11. STATE MANAGEMENT
+Use appropriate state boundaries.
+Use:
+
+
+React local state for component-specific interactions.
+
+Zustand for shared client-side application state.
+
+TanStack Query for asynchronous server data once API integration is introduced.
+
+URL search parameters for shareable filters and search state where appropriate.
+Avoid:
+
+
+Duplicating the same state in multiple places.
+
+Putting every input in global state.
+
+Unnecessary prop drilling.
+
+Complex state management without a clear need.
+Define clear loading, success, empty, and error states.
+12. PERFORMANCE REQUIREMENTS
+Optimize for a smooth experience on ordinary laptops and mobile devices.
+Requirements:
+
+
+Avoid unnecessary client components.
+
+Use dynamic imports for heavy components where useful.
+
+Lazy-load editor-related features when appropriate.
+
+Avoid unnecessary re-renders.
+
+Use stable React keys.
+
+Optimize images.
+
+Avoid oversized dependencies.
+
+Keep initial JavaScript bundles reasonable.
+
+Use pagination or progressive loading for large collections.
+
+Avoid rendering enormous document lists at once.
+The editor must remain responsive when working with longer documents.
+Do not sacrifice maintainability for premature optimization.
+13. ACCESSIBILITY REQUIREMENTS
+Follow WCAG 2.2 AA principles.
+Implement:
+
+
+Semantic HTML.
+
+Keyboard navigation.
+
+Visible focus states.
+
+Accessible labels.
+
+Appropriate ARIA attributes.
+
+Accessible dialogs.
+
+Focus management.
+
+Screen-reader-friendly validation.
+
+Sufficient color contrast.
+
+Reduced-motion support.
+
+Touch-friendly mobile controls.
+The application should not depend exclusively on color to communicate status.
+14. RESPONSIVE DESIGN
+Test at these representative viewport widths:
+
+
+375px mobile.
+
+390px mobile.
+
+768px tablet.
+
+1024px small desktop.
+
+1280px desktop.
+
+1440px desktop.
+
+1920px wide desktop.
+Ensure:
+
+
+No unintended horizontal scrolling.
+
+No clipped dialogs.
+
+No overflowing tables.
+
+Proper sidebar behavior.
+
+Usable editor controls.
+
+Appropriate content widths.
+
+Consistent responsive typography.
+Do not simply shrink the desktop layout. Adapt the interaction model for mobile.
+15. SECURITY AND PRIVACY CONSIDERATIONS
+Although this is a frontend implementation, follow secure development practices.
+
+
+Never expose secrets in client-side bundles.
+
+Never put private API keys in NEXT_PUBLIC variables.
+
+Do not store passwords in browser storage.
+
+Do not treat hidden UI controls as authorization.
+
+Do not trust client-provided roles or permissions.
+
+Avoid unsafe HTML rendering.
+
+Sanitize user-generated content where required.
+
+Avoid logging sensitive user data.
+
+Keep authentication and authorization logic ready for server-side enforcement.
+
+Clearly distinguish mock authentication from real authentication.
+Every sensitive operation must eventually be validated by the backend.
+16. ERROR HANDLING AND USER FEEDBACK
+Build consistent feedback components.
+Include:
+
+
+Toast notifications.
+
+Inline validation.
+
+Loading indicators.
+
+Skeleton loaders.
+
+Empty states.
+
+Retry actions.
+
+Error boundaries.
+
+Not-found pages.
+
+Offline or network failure states where appropriate.
+Do not hide errors silently.
+Do not display fake success messages.
+Provide clear messages explaining what the user can do next.
+17. TESTING AND QUALITY CONTROL
+Set up appropriate testing tools.
+Suggested:
+
+
+Vitest.
+
+React Testing Library.
+
+Playwright.
+
+ESLint.
+
+TypeScript compiler.
+Test:
+
+
+Navigation.
+
+Component behavior.
+
+Forms and validation.
+
+Search and filtering.
+
+Editor interactions.
+
+Responsive layouts.
+
+Loading and error states.
+
+Critical user journeys.
+Before considering any page complete:
+
+
+Run TypeScript checks.
+
+Run linting.
+
+Run relevant tests.
+
+Run a production build.
+
+Inspect the page in a browser.
+
+Test important interactions.
+
+Check responsive behavior.
+
+Fix console errors and warnings.
+Do not claim tests passed unless you actually ran them.
+18. DEVELOPMENT WORKFLOW
+Follow this exact development sequence.
+Phase 1 — Inspect and plan
+
+
+Inspect the repository.
+
+Inspect all existing designs and assets.
+
+Understand the current state.
+
+Identify missing information.
+
+Propose the implementation architecture.
+
+Identify dependencies.
+
+Produce a concise development plan.
+Do not start by generating all 12 pages in one enormous operation.
+Phase 2 — Foundation
+Implement:
+
+
+Next.js project setup.
+
+TypeScript configuration.
+
+Tailwind setup.
+
+Design tokens.
+
+Global typography.
+
+Base UI components.
+
+Application layouts.
+
+Sidebar.
+
+Header.
+
+Navigation.
+
+Responsive behavior.
+Phase 3 — Core application
+Implement:
+
+
+Dashboard.
+
+All Pages.
+
+Notebook Detail.
+
+Folder Detail.
+Use shared components and consistent mock services.
+Phase 4 — Editor
+Implement the TipTap-based editor separately.
+Test its core editing behavior before integrating it into the rest of the application.
+Phase 5 — Productivity features
+Implement:
+
+
+Search.
+
+Favorites.
+
+Recent.
+
+Templates.
+Phase 6 — Account and collaboration
+Implement:
+
+
+Sharing.
+
+Settings.
+
+Authentication.
+
+Onboarding.
+
+Team management.
+
+Billing interfaces.
+Phase 7 — Quality assurance
+
+
+Test every route.
+
+Test interactions.
+
+Check responsiveness.
+
+Check accessibility.
+
+Fix visual inconsistencies.
+
+Run production build.
+
+Update README.
+19. CODING RULES
+These rules are mandatory.
+
+
+Use TypeScript throughout.
+
+Prefer small, reusable components.
+
+Keep page components focused on composition.
+
+Keep business logic outside presentation components.
+
+Avoid duplicated UI.
+
+Use semantic HTML.
+
+Use consistent naming conventions.
+
+Use centralized design tokens.
+
+Avoid unnecessary dependencies.
+
+Avoid any.
+
+Do not suppress TypeScript or ESLint errors without a documented reason.
+
+Do not generate giant files containing an entire application.
+
+Do not use placeholder links such as href="#".
+
+Do not create dead buttons.
+
+Do not silently remove existing functionality.
+
+Do not overwrite user files without inspecting them.
+
+Keep Git changes organized.
+
+Document architectural decisions.
+
+Never claim an unimplemented backend feature is functional.
+
+Preserve consistency with the existing Blocera designs.
+20. DEFINITION OF DONE
+The frontend is considered complete only when:
+
+
+All 12 product areas have implemented routes.
+
+The application shell is consistent.
+
+The design system is centralized.
+
+Navigation works.
+
+Major interactive controls work.
+
+Editor functionality is implemented.
+
+Mock data is centralized and typed.
+
+Forms have validation.
+
+Loading and error states exist.
+
+Responsive layouts work.
+
+Accessibility has been checked.
+
+TypeScript checks pass.
+
+Linting passes.
+
+Relevant tests pass.
+
+Production build succeeds.
+
+README is complete.
+
+No known critical console errors remain.
+Document anything that remains incomplete.
+21. YOUR FIRST TASK — DO NOT SKIP THIS
+Do not immediately attempt to build the entire product.
+Start by:
+
+
+Inspecting the complete existing repository.
+
+Finding and examining the Blocera Google Stitch designs and exported assets available in the workspace.
+
+Reporting the current project state.
+
+Proposing the final project structure.
+
+Identifying dependencies and installation requirements.
+
+Preparing a phased implementation plan.
+
+Identifying potential technical risks.
+
+Explaining how the designs will be converted into reusable components.
+Then begin Phase 2 only after the inspection and plan are complete.
+Do not stop after producing a plan. Once the plan is presented, proceed with the foundation implementation unless essential information is missing.
+When you finish each phase:
+
+
+Summarize what was implemented.
+
+List files created or changed.
+
+Report checks and tests actually performed.
+
+Identify remaining issues.
+
+State the exact next development task.
+Work as a careful engineering team building a real SaaS product.
+The ultimate goal: a polished, cohesive, production-ready Blocera frontend—not merely a collection of attractive screenshots. You can hotlink images from the html

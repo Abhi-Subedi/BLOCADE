@@ -1,0 +1,1214 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sharing &amp; Collaboration — Blocera</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84567faec5d416ca===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#6366F1',
+        'primary': '#494BD6',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2EFFF',
+        'on-primary-container': '#2F2EBE',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F4F5F7',
+        'on-surface': '#18181B',
+        'on-surface-muted': '#71717A',
+        'border': '#E5E7EB',
+        'border-subtle': '#F1F2F4',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style id="blocera-theme-styles">
+    html.dark { color-scheme: dark; }
+    html.dark body,
+    html.dark .bg-background { background-color: #0F1117 !important; color: #F4F4F5 !important; }
+    html.dark .bg-surface { background-color: #181A20 !important; }
+    html.dark .bg-surface-subtle { background-color: #22252E !important; }
+    html.dark .bg-primary-container { background-color: #232146 !important; }
+    html.dark .text-on-surface { color: #F4F4F5 !important; }
+    html.dark .text-on-surface-muted { color: #A1A1AA !important; }
+    html.dark .text-on-primary-container { color: #C7D2FE !important; }
+    html.dark .border-border { border-color: #2E323D !important; }
+    html.dark .border-border-subtle { border-color: #242731 !important; }
+    html.dark .divide-border-subtle > :not([hidden]) ~ :not([hidden]) { border-color: #242731 !important; }
+    html.dark .hover\:bg-surface-subtle:hover { background-color: #22252E !important; }
+    html.dark .focus\:bg-surface:focus { background-color: #181A20 !important; }
+    html.dark .placeholder\:text-on-surface-muted::placeholder { color: #A1A1AA !important; }
+  </style>
+  <script>
+    (function () {
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        var btn = document.getElementById('theme-toggle-btn');
+        var moon = document.getElementById('theme-icon-moon');
+        var sun = document.getElementById('theme-icon-sun');
+        if (btn) { btn.setAttribute('aria-pressed', dark ? 'true' : 'false'); btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
+        if (moon) moon.classList.toggle('hidden', dark);
+        if (sun) sun.classList.toggle('hidden', !dark);
+      }
+      try {
+        var saved = localStorage.getItem('blocera-theme');
+        if (saved === 'dark') applyTheme(true);
+      } catch (e) {}
+      window.setBloceraTheme = function (mode) {
+        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        applyTheme(dark);
+        try { localStorage.setItem('blocera-theme', mode); } catch (e) {}
+      };
+      window.toggleBloceraTheme = function () {
+        var isDark = !document.documentElement.classList.contains('dark');
+        window.setBloceraTheme(isDark ? 'dark' : 'light');
+      };
+      document.addEventListener('DOMContentLoaded', function () {
+        applyTheme(document.documentElement.classList.contains('dark'));
+      });
+    })();
+  </script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <!-- Mobile / Tablet Drawer Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-on-surface/20 hidden lg:hidden" aria-hidden="true"></div>
+
+  <div class="min-h-screen flex w-full">
+
+    <!-- LEFT SIDEBAR (256px desktop, collapsible/drawer on tablet & mobile — matches Pages 01–07) -->
+    <aside id="app-sidebar" aria-label="Primary Workspace Navigation" class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 bg-surface border-r border-border flex flex-col justify-between min-h-screen transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-surface-enter ease-surface-enter">
+      <div>
+        <!-- Brand Header -->
+        <div class="h-14 px-gutter-md flex items-center justify-between border-b border-border-subtle">
+          <a href="../home-dashboard/HomeDashboard.html" class="flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo rounded">
+            <svg width="26" height="26" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <rect width="26" height="26" rx="7" fill="#6366F1"></rect>
+              <rect x="6" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF"></rect>
+              <rect x="14" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF" fill-opacity="0.72"></rect>
+              <rect x="6" y="14" width="14" height="6" rx="1.5" fill="#FFFFFF"></rect>
+            </svg>
+            <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface tracking-tight">Blocera</span>
+          </a>
+          <button id="close-sidebar-btn" type="button" aria-label="Close navigation" class="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Primary Navigation -->
+        <nav class="px-3 pt-4 pb-2" aria-label="Main Navigation">
+          <ul class="flex flex-col gap-0.5">
+            <li>
+              <a href="../home-dashboard/HomeDashboard.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="home" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Home</span>
+              </a>
+            </li>
+            <li>
+              <a href="../all-pages/AllPages.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="files" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">All Pages</span>
+              </a>
+            </li>
+            <li>
+              <a href="../favorites-recent/FavoritesRecent.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="clock" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Recent</span>
+              </a>
+            </li>
+            <li>
+              <a href="../favorites-recent/FavoritesRecent.html" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                <i data-lucide="star" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Favorites</span>
+              </a>
+            </li>
+            <li>
+              <a href="SharingCollaboration.html" aria-current="page" class="w-full flex items-center justify-between gap-2.5 px-2.5 py-1.5 rounded font-label text-label-md bg-primary-container text-on-primary-container transition-colors duration-state-change ease-state-change">
+                <span class="flex items-center gap-2.5">
+                  <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                  <span data-design-text-token="label-md">Shared With Me</span>
+                </span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary-container tabular-nums">12</span>
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <!-- Workspaces & Notebooks Section -->
+        <div class="px-3 pt-5 pb-3">
+          <div class="px-2.5 mb-2 flex items-center justify-between">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted uppercase tracking-wider">Workspaces</span>
+          </div>
+
+          <div class="mb-1">
+            <div class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-label text-label-md text-on-surface">
+              <span class="flex items-center gap-2 min-w-0">
+                <span class="w-5 h-5 rounded-sm bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                  <i data-lucide="layers" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                </span>
+                <span data-design-text-token="label-md" class="truncate">Personal Workspace</span>
+              </span>
+            </div>
+
+            <div class="mt-1 pl-3 flex flex-col gap-0.5">
+              <ul class="flex flex-col gap-0.5">
+                <li>
+                  <a href="../notebook-detail/NotebookDetail.html" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="graduation-cap" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">University</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">18</span>
+                  </a>
+                </li>
+                <li>
+                  <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="code-2" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">Development</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">12</span>
+                  </button>
+                </li>
+                <li>
+                  <button type="button" class="w-full flex items-center justify-between px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+                    <span class="flex items-center gap-2 min-w-0">
+                      <i data-lucide="video" class="w-4 h-4 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                      <span data-design-text-token="body-md" class="truncate">Content Creation</span>
+                    </span>
+                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted tabular-nums">6</span>
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Sidebar -->
+      <div class="px-3 pb-3 pt-2 border-t border-border-subtle flex flex-col gap-1">
+        <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-md">Settings</span>
+        </button>
+        <button type="button" class="w-full flex items-center gap-2.5 px-2.5 py-1.5 rounded font-body text-body-md text-on-surface-muted hover:bg-surface-subtle hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <i data-lucide="help-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="body-md">Help &amp; Support</span>
+        </button>
+
+        <div class="mt-2 pt-2 border-t border-border-subtle flex items-center gap-2.5 px-2 py-1.5 rounded hover:bg-surface-subtle transition-colors duration-state-change">
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Abhinandan" class="w-8 h-8 rounded-full overflow-hidden border border-border bg-surface-subtle shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSji0vq13KX52HQ5xqqxLHhHScEZ_YAr__3Pvlcj_C8Md0CneuHeZRg9byMkJPw-qUgm7Rd8KIaYBSCqCmOfjSVCrIakFu9Om0nUG6XMIWYjMIOqOxmXhD3I8ZupBT7tB2vM-uo8V6b849yThO2KmAiuB9aBFEoFvQbxXul59iJvCzGUOqD2Tp1yC3V2HUJkj5NjA3L-vrKvBeVCzNGd_TwdvrUqlGp9lLniW3DstHqYtefjEqjGPOfD1Zbw" alt="Abhinandan" class="w-full h-full object-cover" data-stitch-original-src="7aec08ffa409983a===../../images/avatar_abhinandan.jpg">
+          </div>
+          <div class="min-w-0 flex-1">
+            <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Abhinandan</p>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted truncate">Pro Workspace</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT SHELL -->
+    <div class="flex-1 min-w-0 flex flex-col min-h-screen">
+
+      <!-- TOP HEADER -->
+      <header class="sticky top-0 z-20 h-14 bg-surface border-b border-border px-gutter-md lg:px-gutter-xl flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <button id="open-sidebar-btn" type="button" aria-label="Open navigation" class="lg:hidden p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+            <i data-lucide="menu" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 min-w-0">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted truncate hidden sm:inline">Workspace</span>
+            <span class="text-on-surface-muted hidden sm:inline" aria-hidden="true">/</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface truncate">Sharing</span>
+          </nav>
+        </div>
+
+        <div class="flex-1 max-w-md">
+          <form id="global-search-form" data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full">
+            <i data-lucide="search" class="w-4 h-4 text-on-surface-muted absolute left-3 pointer-events-none" aria-hidden="true"></i>
+            <input id="global-search-input" type="search" aria-label="Search anything" placeholder="Search anything..." class="w-full pl-9 pr-16 py-1.5 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus:ring-1 focus:ring-brand-indigo focus:outline-none transition-colors duration-state-change ease-state-change">
+            <kbd class="hidden sm:inline-flex absolute right-2.5 items-center px-1.5 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface-muted pointer-events-none">
+              <span data-design-text-token="label-sm">Ctrl + K</span>
+            </kbd>
+          </form>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to dark mode" aria-pressed="false" onclick="window.toggleBloceraTheme &amp;&amp; window.toggleBloceraTheme()" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change ease-state-change">
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4" aria-hidden="true"></i>
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden" aria-hidden="true"></i>
+          </button>
+          <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Notifications" class="relative inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change ease-state-change">
+            <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-brand-indigo" aria-hidden="true"></span>
+          </button>
+          <div data-component-id="avatar-image" data-component-type="avatar" data-component-variant="image" role="img" aria-label="Abhinandan" class="w-8 h-8 rounded-full overflow-hidden border border-border bg-surface-subtle shrink-0">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDSji0vq13KX52HQ5xqqxLHhHScEZ_YAr__3Pvlcj_C8Md0CneuHeZRg9byMkJPw-qUgm7Rd8KIaYBSCqCmOfjSVCrIakFu9Om0nUG6XMIWYjMIOqOxmXhD3I8ZupBT7tB2vM-uo8V6b849yThO2KmAiuB9aBFEoFvQbxXul59iJvCzGUOqD2Tp1yC3V2HUJkj5NjA3L-vrKvBeVCzNGd_TwdvrUqlGp9lLniW3DstHqYtefjEqjGPOfD1Zbw" alt="Abhinandan" class="w-full h-full object-cover" data-stitch-original-src="7aec08ffa409983a===../../images/avatar_abhinandan.jpg">
+          </div>
+        </div>
+      </header>
+
+      <!-- MAIN WORKSPACE AREA -->
+      <main class="flex-1 min-w-0 px-gutter-md py-gutter-lg lg:px-gutter-xl lg:py-gutter-xl">
+        <div class="max-w-5xl mx-auto flex flex-col gap-gutter-lg">
+
+          <!-- PAGE HEADER -->
+          <section aria-labelledby="sharing-heading" class="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
+            <div>
+              <h1 id="sharing-heading" data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+                Sharing &amp; Collaboration
+              </h1>
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted">
+                Manage the people who can access your pages and workspaces.
+              </p>
+            </div>
+            <div class="shrink-0">
+              <button id="header-invite-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+                <span data-design-text-token="label-md">Invite People</span>
+              </button>
+            </div>
+          </section>
+
+          <!-- NAVIGATION TABS -->
+          <div class="border-b border-border overflow-x-auto">
+            <nav aria-label="Sharing sections" class="flex items-center gap-6 min-w-max" role="tablist">
+              <button type="button" role="tab" aria-selected="false" data-share-tab="shared-with-me" class="share-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+                Shared With Me
+              </button>
+              <button type="button" role="tab" aria-selected="true" data-share-tab="shared-by-me" class="share-tab pb-2.5 border-b-2 border-brand-indigo font-label text-label-md text-on-primary-container transition-colors duration-state-change">
+                Shared By Me
+              </button>
+              <button type="button" role="tab" aria-selected="false" data-share-tab="invitations" class="share-tab pb-2.5 border-b-2 border-transparent font-label text-label-md text-on-surface-muted hover:text-on-surface transition-colors duration-state-change">
+                Invitations
+              </button>
+            </nav>
+          </div>
+
+          <!-- THREE COMPACT OVERVIEW CARDS -->
+          <section aria-label="Sharing Overview" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md items-stretch">
+            <div class="h-full p-gutter-md rounded-lg bg-surface border border-border flex items-center justify-between gap-3">
+              <div>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Shared Pages</p>
+                <p id="stat-shared-pages" data-design-text-token="headline-lg" class="mt-1 font-headline text-headline-lg text-on-surface tabular-nums">12</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-primary-container text-on-primary-container shrink-0">
+                <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+            </div>
+
+            <div class="h-full p-gutter-md rounded-lg bg-surface border border-border flex items-center justify-between gap-3">
+              <div>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Collaborators</p>
+                <p id="stat-collaborators" data-design-text-token="headline-lg" class="mt-1 font-headline text-headline-lg text-on-surface tabular-nums">5</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-subtle text-on-surface shrink-0">
+                <i data-lucide="users" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+            </div>
+
+            <div class="h-full p-gutter-md rounded-lg bg-surface border border-border flex items-center justify-between gap-3">
+              <div>
+                <p data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-muted">Pending Invitations</p>
+                <p id="stat-pending-invitations" data-design-text-token="headline-lg" class="mt-1 font-headline text-headline-lg text-on-surface tabular-nums">2</p>
+              </div>
+              <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-surface-subtle text-on-surface shrink-0">
+                <i data-lucide="mail" class="w-4 h-4" aria-hidden="true"></i>
+              </span>
+            </div>
+          </section>
+
+          <!-- INVITE COLLABORATORS PANEL -->
+          <section id="invite-panel" aria-labelledby="invite-panel-heading" class="p-gutter-md lg:p-gutter-lg rounded-lg bg-surface border border-border">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 id="invite-panel-heading" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">
+                  Invite Collaborators
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+                  Grant access to a page or notebook. Server-side authorization enforces every role.
+                </p>
+              </div>
+              <span data-design-text-token="body-sm" class="inline-flex items-center gap-1.5 font-body text-body-sm text-on-surface-muted">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-brand-indigo" aria-hidden="true"></i>
+                Encrypted workspace access
+              </span>
+            </div>
+
+            <form id="invite-form" class="flex flex-col gap-3" novalidate>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-5">
+                  <label for="invite-email" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1">Email address</label>
+                  <input id="invite-email" type="email" placeholder="colleague@company.com" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                </div>
+
+                <div class="md:col-span-4">
+                  <label for="invite-target" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1">Page or notebook</label>
+                  <select id="invite-target" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                    <option value="AI Research Notes">AI Research Notes</option>
+                    <option value="Product Development">Product Development</option>
+                    <option value="YouTube Content Strategy">YouTube Content Strategy</option>
+                    <option value="Development Notebook">Development Notebook</option>
+                  </select>
+                </div>
+
+                <div class="md:col-span-3">
+                  <label for="invite-permission" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1">Permission</label>
+                  <select id="invite-permission" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                    <option value="Viewer">Viewer</option>
+                    <option value="Commenter">Commenter</option>
+                    <option value="Editor" selected>Editor</option>
+                    <option value="Admin">Admin</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+                <div class="md:col-span-9">
+                  <label for="invite-message" data-design-text-token="label-sm" class="block font-label text-label-sm text-on-surface mb-1">Personal message <span class="text-on-surface-muted font-normal">(optional)</span></label>
+                  <input id="invite-message" type="text" placeholder="Add a short note about what you&#39;re sharing..." class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                </div>
+                <div class="md:col-span-3 flex md:justify-end">
+                  <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full md:w-auto inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="label-md">Send Invitation</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Permission Helper Text -->
+              <p id="invite-permission-helper" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted flex items-center gap-1.5">
+                <i data-lucide="info" class="w-3.5 h-3.5 text-brand-indigo shrink-0" aria-hidden="true"></i>
+                <span><strong>Editor:</strong> Can edit content and create blocks.</span>
+              </p>
+
+              <!-- Invitation Sent Confirmation -->
+              <div id="invite-success-banner" role="status" class="hidden px-3 py-2 rounded bg-surface-subtle border border-border flex items-center justify-between gap-2">
+                <span class="flex items-center gap-2 font-body text-body-sm text-on-surface">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-success shrink-0" aria-hidden="true"></i>
+                  <span id="invite-success-text" data-design-text-token="body-sm">Invitation sent.</span>
+                </span>
+                <button type="button" id="dismiss-success-btn" aria-label="Dismiss message" class="text-on-surface-muted hover:text-on-surface p-0.5 rounded">
+                  <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                </button>
+              </div>
+
+              <!-- Invitation Error -->
+              <div id="invite-error-banner" role="alert" class="hidden px-3 py-2 rounded bg-surface-subtle border border-danger flex items-center justify-between gap-2">
+                <span class="flex items-center gap-2 font-body text-body-sm text-danger">
+                  <i data-lucide="alert-circle" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                  <span id="invite-error-text" data-design-text-token="body-sm">Please enter a valid email address before sending.</span>
+                </span>
+                <button type="button" id="dismiss-error-btn" aria-label="Dismiss error" class="text-on-surface-muted hover:text-on-surface p-0.5 rounded">
+                  <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                </button>
+              </div>
+            </form>
+          </section>
+
+          <!-- TAB 1: SHARED BY ME (Default Active) -->
+          <section id="panel-shared-by-me" role="tabpanel" aria-labelledby="shared-by-me-heading" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 id="shared-by-me-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+                  Content You&#39;ve Shared
+                </h2>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+                  Pages and notebooks where you manage collaborator permissions.
+                </p>
+              </div>
+
+              <!-- View State Switcher for Empty / Loading / Access Denied inspection -->
+              <div class="inline-flex items-center rounded border border-border bg-surface p-0.5 self-start sm:self-auto" role="group" aria-label="Preview state">
+                <button type="button" data-view-state="normal" class="state-toggle px-2.5 py-1 rounded-sm font-label text-label-sm bg-primary-container text-on-primary-container">Active</button>
+                <button type="button" data-view-state="loading" class="state-toggle px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-muted hover:text-on-surface">Loading</button>
+                <button type="button" data-view-state="empty" class="state-toggle px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-muted hover:text-on-surface">Empty</button>
+                <button type="button" data-view-state="denied" class="state-toggle px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-muted hover:text-on-surface">Restricted</button>
+              </div>
+            </div>
+
+            <!-- Desktop / Tablet Table -->
+            <div id="shared-by-me-table-wrap" class="hidden md:block rounded-lg bg-surface border border-border overflow-visible">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border bg-surface-subtle">
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Page or notebook</th>
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Shared with</th>
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Access level</th>
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Shared date</th>
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Last activity</th>
+                    <th scope="col" class="py-2.5 px-4 text-right font-label text-label-sm text-on-surface">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="shared-by-me-tbody" class="divide-y divide-border-subtle">
+                  <!-- Populated by script -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Mobile Collaborator Cards -->
+            <div id="shared-by-me-cards" class="md:hidden flex flex-col gap-3">
+              <!-- Populated by script -->
+            </div>
+
+            <!-- Loading Skeleton State -->
+            <div id="shared-loading-skeleton" class="hidden rounded-lg bg-surface border border-border p-4 flex flex-col gap-3" aria-busy="true" aria-label="Loading shared content">
+              <div class="h-10 rounded bg-surface-subtle animate-pulse"></div>
+              <div class="h-10 rounded bg-surface-subtle animate-pulse"></div>
+              <div class="h-10 rounded bg-surface-subtle animate-pulse"></div>
+            </div>
+
+            <!-- Empty State: Nothing shared yet -->
+            <div id="shared-empty-state" class="hidden rounded-lg bg-surface border border-border py-12 px-6 text-center flex flex-col items-center">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-surface-subtle text-on-surface-muted mb-3">
+                <i data-lucide="users" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Nothing shared yet</h3>
+              <p data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted max-w-sm">
+                Invite people to collaborate on your pages and notebooks.
+              </p>
+              <button type="button" id="empty-invite-btn" class="mt-4 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container transition-colors duration-state-change">
+                <span data-design-text-token="label-md">Invite People</span>
+              </button>
+            </div>
+
+            <!-- Access Denied State -->
+            <div id="shared-denied-state" class="hidden rounded-lg bg-surface border border-border py-12 px-6 text-center flex flex-col items-center">
+              <span class="inline-flex items-center justify-center w-11 h-11 rounded-lg bg-surface-subtle text-danger mb-3">
+                <i data-lucide="lock" class="w-5 h-5" aria-hidden="true"></i>
+              </span>
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Access restricted</h3>
+              <p data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted max-w-md">
+                You do not have Admin permission to modify sharing settings for this workspace item. Request access from the owner.
+              </p>
+            </div>
+          </section>
+
+          <!-- TAB 2: SHARED WITH ME -->
+          <section id="panel-shared-with-me" role="tabpanel" aria-labelledby="shared-with-me-heading" class="hidden flex-col gap-gutter-md">
+            <div>
+              <h2 id="shared-with-me-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+                Shared With Me
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+                Pages and notebooks other collaborators have shared with you.
+              </p>
+            </div>
+
+            <!-- Desktop / Tablet Table -->
+            <div class="hidden md:block rounded-lg bg-surface border border-border overflow-hidden">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-border bg-surface-subtle">
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Document</th>
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Owner</th>
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Permission</th>
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Shared date</th>
+                    <th scope="col" class="py-2.5 px-4 font-label text-label-sm text-on-surface">Last edited</th>
+                    <th scope="col" class="py-2.5 px-4 text-right font-label text-label-sm text-on-surface">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-border-subtle">
+                  <tr class="hover:bg-surface-subtle/50 transition-colors duration-state-change">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                          <i data-lucide="file-text" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                        </span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Research Collaboration</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-muted">Shared by Alex</td>
+                    <td class="py-3 px-4"><span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Editor</span></td>
+                    <td class="py-3 px-4 font-body text-body-sm text-on-surface-muted tabular-nums">December 3, 2026</td>
+                    <td class="py-3 px-4 font-body text-body-sm text-on-surface-muted tabular-nums">1h ago</td>
+                    <td class="py-3 px-4 text-right">
+                      <a href="../block-editor/BlockEditor.html" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">Open</a>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-subtle/50 transition-colors duration-state-change">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                          <i data-lucide="file-text" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                        </span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Web Development Notes</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-muted">Shared by Sam</td>
+                    <td class="py-3 px-4"><span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Viewer</span></td>
+                    <td class="py-3 px-4 font-body text-body-sm text-on-surface-muted tabular-nums">November 30, 2026</td>
+                    <td class="py-3 px-4 font-body text-body-sm text-on-surface-muted tabular-nums">2 days ago</td>
+                    <td class="py-3 px-4 text-right">
+                      <a href="../block-editor/BlockEditor.html" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">Open</a>
+                    </td>
+                  </tr>
+                  <tr class="hover:bg-surface-subtle/50 transition-colors duration-state-change">
+                    <td class="py-3 px-4">
+                      <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                          <i data-lucide="file-text" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                        </span>
+                        <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Startup Planning</span>
+                      </div>
+                    </td>
+                    <td class="py-3 px-4 font-body text-body-md text-on-surface-muted">Shared by Jordan</td>
+                    <td class="py-3 px-4"><span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Commenter</span></td>
+                    <td class="py-3 px-4 font-body text-body-sm text-on-surface-muted tabular-nums">November 24, 2026</td>
+                    <td class="py-3 px-4 font-body text-body-sm text-on-surface-muted tabular-nums">5 days ago</td>
+                    <td class="py-3 px-4 text-right">
+                      <a href="../block-editor/BlockEditor.html" class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-border bg-surface font-label text-label-sm text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">Open</a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Mobile Cards for Shared With Me -->
+            <div class="md:hidden flex flex-col gap-3">
+              <article class="p-4 rounded-lg bg-surface border border-border flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-on-surface">Research Collaboration</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Editor</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted">Shared by Alex · Dec 3, 2026 · Edited 1h ago</p>
+                <a href="../block-editor/BlockEditor.html" class="self-start px-3 py-1 rounded border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle">Open</a>
+              </article>
+              <article class="p-4 rounded-lg bg-surface border border-border flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-on-surface">Web Development Notes</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Viewer</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted">Shared by Sam · Nov 30, 2026 · Edited 2d ago</p>
+                <a href="../block-editor/BlockEditor.html" class="self-start px-3 py-1 rounded border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle">Open</a>
+              </article>
+              <article class="p-4 rounded-lg bg-surface border border-border flex flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-label text-label-md text-on-surface">Startup Planning</span>
+                  <span class="px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Commenter</span>
+                </div>
+                <p class="font-body text-body-sm text-on-surface-muted">Shared by Jordan · Nov 24, 2026 · Edited 5d ago</p>
+                <a href="../block-editor/BlockEditor.html" class="self-start px-3 py-1 rounded border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle">Open</a>
+              </article>
+            </div>
+          </section>
+
+          <!-- TAB 3: INVITATIONS -->
+          <section id="panel-invitations" role="tabpanel" aria-labelledby="invitations-heading" class="hidden flex-col gap-gutter-lg">
+            <div>
+              <h2 id="invitations-heading" data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">
+                Invitations
+              </h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+                Review invitations you have sent and respond to workspace invitations from others.
+              </p>
+            </div>
+
+            <!-- Pending Invitations -->
+            <div class="flex flex-col gap-3">
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Pending invitations</h3>
+              <div id="pending-invitations-list" class="rounded-lg bg-surface border border-border divide-y divide-border-subtle">
+                <!-- Populated by script -->
+              </div>
+              <div id="pending-empty-state" class="hidden rounded-lg bg-surface border border-border py-8 px-4 text-center">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">No pending invitations</p>
+                <p data-design-text-token="body-sm" class="mt-1 font-body text-body-sm text-on-surface-muted">All sent invitations have been accepted or canceled.</p>
+              </div>
+            </div>
+
+            <!-- Received Invitations -->
+            <div class="flex flex-col gap-3">
+              <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Received invitations</h3>
+              <div id="received-invitations-list" class="rounded-lg bg-surface border border-border divide-y divide-border-subtle">
+                <!-- Populated by script -->
+              </div>
+              <div id="received-empty-state" class="hidden rounded-lg bg-surface border border-border py-8 px-4 text-center">
+                <p data-design-text-token="label-md" class="font-label text-label-md text-on-surface">No received invitations</p>
+                <p data-design-text-token="body-sm" class="mt-1 font-body text-body-sm text-on-surface-muted">You&#39;re all caught up on incoming invitations.</p>
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- SHARING SETTINGS DIALOG (Modal on desktop/tablet, Full-screen sheet on mobile) -->
+  <div id="share-modal" role="dialog" aria-modal="true" aria-labelledby="share-modal-title" class="fixed inset-0 z-50 hidden flex items-center justify-center sm:p-4 bg-on-surface/30">
+    <div class="w-full h-full sm:h-auto sm:max-w-lg sm:rounded-lg bg-surface border border-border flex flex-col justify-between overflow-y-auto shadow-sm">
+      <div class="p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md">
+        <!-- Modal Header -->
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <i data-lucide="file-text" class="w-4 h-4" aria-hidden="true"></i>
+            </span>
+            <div class="min-w-0">
+              <h2 id="share-modal-title" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface truncate">Share &#34;AI Research Notes&#34;</h2>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">Manage collaborators and link access</p>
+            </div>
+          </div>
+          <button id="close-share-modal-btn" type="button" aria-label="Close sharing settings" class="p-1.5 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+            <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <!-- Quick Invite Row inside Modal -->
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input id="modal-invite-email" type="email" aria-label="Invite collaborator email" placeholder="Add people by email..." class="flex-1 px-3 py-1.5 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+          <div class="flex gap-2">
+            <select id="modal-invite-role" aria-label="Select role" class="px-2.5 py-1.5 rounded bg-background border border-border font-label text-label-sm text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              <option value="Viewer">Viewer</option>
+              <option value="Commenter">Commenter</option>
+              <option value="Editor" selected>Editor</option>
+              <option value="Admin">Admin</option>
+            </select>
+            <button id="modal-invite-add-btn" type="button" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container transition-colors duration-state-change">Invite</button>
+          </div>
+        </div>
+
+        <!-- Current Collaborators List -->
+        <div class="flex flex-col gap-2">
+          <h3 data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface">People with access</h3>
+          <ul id="modal-collaborators-list" class="divide-y divide-border-subtle border border-border rounded-lg bg-surface">
+            <!-- Populated by script -->
+          </ul>
+          <p id="modal-no-collaborators" class="hidden py-4 text-center font-body text-body-sm text-on-surface-muted border border-border rounded-lg">
+            No collaborators yet. Invite someone above.
+          </p>
+        </div>
+
+        <!-- Link Access Setting -->
+        <div class="p-3 rounded-lg bg-surface-subtle border border-border flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <i data-lucide="link" class="w-4 h-4 text-on-surface" aria-hidden="true"></i>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Link access</span>
+            </div>
+            <select id="link-access-select" aria-label="Link access setting" class="px-2.5 py-1 rounded bg-surface border border-border font-label text-label-sm text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              <option value="restricted" selected>Restricted</option>
+              <option value="anyone">Anyone with the link</option>
+            </select>
+          </div>
+
+          <p id="link-access-desc" data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+            Only invited people can access this page.
+          </p>
+
+          <!-- Visible Warning when Anyone with the link is chosen -->
+          <div id="link-access-warning" class="hidden px-2.5 py-2 rounded bg-surface border border-warning flex items-start gap-2">
+            <i data-lucide="alert-triangle" class="w-4 h-4 text-warning shrink-0 mt-0.5" aria-hidden="true"></i>
+            <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface">
+              Anyone possessing this link can access the page, which may expose content beyond invited collaborators.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-gutter-md sm:px-gutter-lg py-3 border-t border-border bg-surface-subtle flex items-center justify-between gap-2">
+        <button id="modal-copy-link-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-background transition-colors duration-state-change">
+          <i data-lucide="copy" class="w-3.5 h-3.5" aria-hidden="true"></i>
+          <span>Copy link</span>
+        </button>
+        <button id="modal-done-btn" type="button" class="px-4 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container transition-colors duration-state-change">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRM REMOVE ACCESS DIALOG -->
+  <div id="confirm-dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4 bg-on-surface/30">
+    <div class="w-full max-w-sm rounded-lg bg-surface border border-border p-gutter-lg flex flex-col gap-3 shadow-sm">
+      <h3 id="confirm-title" data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Remove access?</h3>
+      <p id="confirm-desc" data-design-text-token="body-md" class="font-body text-body-md text-on-surface-muted">
+        This collaborator will immediately lose access to this content.
+      </p>
+      <div class="flex items-center justify-end gap-2 mt-2">
+        <button id="confirm-cancel-btn" type="button" class="px-3 py-1.5 rounded bg-surface border border-border font-label text-label-sm text-on-surface hover:bg-surface-subtle">Cancel</button>
+        <button id="confirm-ok-btn" type="button" class="px-3 py-1.5 rounded bg-danger text-on-danger font-label text-label-sm hover:opacity-90">Remove access</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW ACTION CONTEXT MENU -->
+  <div id="row-context-menu" role="menu" class="fixed z-40 hidden w-48 rounded-lg bg-surface border border-border py-1 shadow-sm">
+    <button type="button" role="menuitem" data-ctx-action="settings" class="w-full px-3 py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+      <span>Sharing settings</span>
+    </button>
+    <button type="button" role="menuitem" data-ctx-action="role" class="w-full px-3 py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="user-cog" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+      <span>Change role</span>
+    </button>
+    <button type="button" role="menuitem" data-ctx-action="copy" class="w-full px-3 py-1.5 text-left font-body text-body-sm text-on-surface hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="link" class="w-3.5 h-3.5 text-on-surface-muted" aria-hidden="true"></i>
+      <span>Copy collaborator link</span>
+    </button>
+    <div class="my-1 border-t border-border-subtle"></div>
+    <button type="button" role="menuitem" data-ctx-action="remove" class="w-full px-3 py-1.5 text-left font-body text-body-sm text-danger hover:bg-surface-subtle flex items-center gap-2">
+      <i data-lucide="trash-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+      <span>Remove access</span>
+    </button>
+  </div>
+
+  <!-- QUIET TOAST NOTIFICATION -->
+  <div id="toast-banner" role="status" class="fixed bottom-4 right-4 z-50 hidden px-3.5 py-2 rounded-lg bg-on-surface text-surface font-label text-label-sm shadow-sm">
+    <span id="toast-text">Link copied to clipboard</span>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const PERMISSION_HELP = {
+        Viewer: 'Can view and read shared content.',
+        Commenter: 'Can view content and leave comments.',
+        Editor: 'Can edit content and create blocks.',
+        Admin: 'Can manage sharing and settings where authorized.'
+      };
+
+      let sharedByMeItems = [
+        { id: 's1', title: 'AI Research Notes', kind: 'page', sharedWith: 'alex@example.com', permission: 'Editor', sharedDate: 'December 2, 2026', lastActivity: '2h ago' },
+        { id: 's2', title: 'Product Development', kind: 'page', sharedWith: 'sam@example.com', permission: 'Viewer', sharedDate: 'December 1, 2026', lastActivity: 'Yesterday' },
+        { id: 's3', title: 'YouTube Content Strategy', kind: 'page', sharedWith: 'jordan@example.com', permission: 'Commenter', sharedDate: 'November 29, 2026', lastActivity: '3 days ago' },
+        { id: 's4', title: 'Development Notebook', kind: 'notebook', sharedWith: '3 collaborators', permission: 'Editor', sharedDate: 'November 25, 2026', lastActivity: '4 days ago' }
+      ];
+
+      let modalCollaborators = [
+        { email: 'alex@example.com', role: 'Editor' },
+        { email: 'sam@example.com', role: 'Viewer' }
+      ];
+
+      let pendingInvites = [
+        { id: 'p1', email: 'taylor@example.com', content: 'AI Research Notes', permission: 'Commenter', date: 'December 5, 2026' },
+        { id: 'p2', email: 'morgan@example.com', content: 'Development Notebook', permission: 'Viewer', date: 'December 4, 2026' }
+      ];
+
+      let receivedInvites = [
+        { id: 'r1', name: 'Design Systems Guild', invitedBy: 'Alex Rivera', permission: 'Editor' },
+        { id: 'r2', name: 'Q1 Product Roadmap', invitedBy: 'Sam Chen', permission: 'Commenter' }
+      ];
+
+      let activeContextId = null;
+      let pendingConfirmCallback = null;
+
+      // Sidebar drawer
+      const sidebar = document.getElementById('app-sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      const openSidebar = () => { sidebar.classList.remove('-translate-x-full'); backdrop.classList.remove('hidden'); };
+      const closeSidebar = () => { sidebar.classList.add('-translate-x-full'); backdrop.classList.add('hidden'); };
+      document.getElementById('open-sidebar-btn').addEventListener('click', openSidebar);
+      document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+      backdrop.addEventListener('click', closeSidebar);
+
+      // Toast
+      const toastEl = document.getElementById('toast-banner');
+      const toastText = document.getElementById('toast-text');
+      let toastTimer = null;
+      const showToast = (msg) => {
+        toastText.textContent = msg;
+        toastEl.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 2400);
+      };
+
+      // Tabs
+      const tabs = document.querySelectorAll('.share-tab');
+      const panels = {
+        'shared-with-me': document.getElementById('panel-shared-with-me'),
+        'shared-by-me': document.getElementById('panel-shared-by-me'),
+        'invitations': document.getElementById('panel-invitations')
+      };
+      tabs.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.shareTab;
+          tabs.forEach(t => {
+            const active = t === btn;
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+            t.classList.toggle('border-brand-indigo', active);
+            t.classList.toggle('text-on-primary-container', active);
+            t.classList.toggle('border-transparent', !active);
+            t.classList.toggle('text-on-surface-muted', !active);
+          });
+          Object.entries(panels).forEach(([key, el]) => {
+            el.classList.toggle('hidden', key !== target);
+            if (key === target) el.classList.add('flex');
+          });
+        });
+      });
+
+      // Invite Permission Helper
+      const permSelect = document.getElementById('invite-permission');
+      const permHelper = document.getElementById('invite-permission-helper');
+      permSelect.addEventListener('change', () => {
+        const val = permSelect.value;
+        permHelper.querySelector('span').innerHTML = `<strong>${val}:</strong> ${PERMISSION_HELP[val]}`;
+      });
+
+      // Invite Form Submit
+      const successBanner = document.getElementById('invite-success-banner');
+      const errorBanner = document.getElementById('invite-error-banner');
+      document.getElementById('dismiss-success-btn').addEventListener('click', () => successBanner.classList.add('hidden'));
+      document.getElementById('dismiss-error-btn').addEventListener('click', () => errorBanner.classList.add('hidden'));
+
+      document.getElementById('invite-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('invite-email').value.trim();
+        const target = document.getElementById('invite-target').value;
+        const perm = permSelect.value;
+        if (!email || !email.includes('@')) {
+          successBanner.classList.add('hidden');
+          errorBanner.classList.remove('hidden');
+          return;
+        }
+        errorBanner.classList.add('hidden');
+        document.getElementById('invite-success-text').textContent = `Invitation sent to ${email} (${perm}) for ${target}.`;
+        successBanner.classList.remove('hidden');
+        pendingInvites.unshift({
+          id: 'p' + Date.now(),
+          email,
+          content: target,
+          permission: perm,
+          date: 'December 7, 2026'
+        });
+        document.getElementById('invite-email').value = '';
+        document.getElementById('invite-message').value = '';
+        document.getElementById('stat-pending-invitations').textContent = String(pendingInvites.length);
+        renderInvitations();
+      });
+
+      // Render Shared By Me
+      const tbody = document.getElementById('shared-by-me-tbody');
+      const mobileCards = document.getElementById('shared-by-me-cards');
+      const renderSharedByMe = () => {
+        tbody.innerHTML = sharedByMeItems.map(item => {
+          const icon = item.kind === 'notebook' ? 'book-open' : 'file-text';
+          return `
+            <tr class="hover:bg-surface-subtle/50 transition-colors duration-state-change">
+              <td class="py-3 px-4">
+                <button type="button" data-open-share="${item.id}" class="flex items-center gap-2.5 text-left group">
+                  <span class="w-7 h-7 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+                    <i data-lucide="${icon}" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                  </span>
+                  <span class="font-label text-label-md text-on-surface group-hover:text-primary">${item.title}</span>
+                </button>
+              </td>
+              <td class="py-3 px-4 font-body text-body-md text-on-surface-muted">${item.sharedWith}</td>
+              <td class="py-3 px-4">
+                <span class="inline-flex items-center px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">${item.permission}</span>
+              </td>
+              <td class="py-3 px-4 font-body text-body-sm text-on-surface-muted tabular-nums">${item.sharedDate}</td>
+              <td class="py-3 px-4 font-body text-body-sm text-on-surface-muted tabular-nums">${item.lastActivity}</td>
+              <td class="py-3 px-4 text-right">
+                <button type="button" data-row-menu="${item.id}" aria-label="Actions for ${item.title}" class="inline-flex items-center justify-center w-7 h-7 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle">
+                  <i data-lucide="more-horizontal" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        mobileCards.innerHTML = sharedByMeItems.map(item => `
+          <article class="p-4 rounded-lg bg-surface border border-border flex flex-col gap-2">
+            <div class="flex items-start justify-between gap-2">
+              <button type="button" data-open-share="${item.id}" class="font-label text-label-md text-on-surface text-left">${item.title}</button>
+              <button type="button" data-row-menu="${item.id}" aria-label="Actions for ${item.title}" class="p-1 rounded text-on-surface-muted hover:text-on-surface">
+                <i data-lucide="more-horizontal" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+            <p class="font-body text-body-sm text-on-surface-muted">${item.sharedWith} · ${item.sharedDate}</p>
+            <div class="flex items-center justify-between pt-1">
+              <span class="px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">${item.permission}</span>
+              <span class="font-body text-body-sm text-on-surface-muted">${item.lastActivity}</span>
+            </div>
+          </article>
+        `).join('');
+
+        lucide.createIcons();
+      };
+
+      // State toggle (Normal / Loading / Empty / Denied)
+      const tableWrap = document.getElementById('shared-by-me-table-wrap');
+      const loadingEl = document.getElementById('shared-loading-skeleton');
+      const emptyEl = document.getElementById('shared-empty-state');
+      const deniedEl = document.getElementById('shared-denied-state');
+
+      document.querySelectorAll('.state-toggle').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const mode = btn.dataset.viewState;
+          document.querySelectorAll('.state-toggle').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('bg-primary-container', active);
+            b.classList.toggle('text-on-primary-container', active);
+            b.classList.toggle('text-on-surface-muted', !active);
+          });
+          tableWrap.classList.toggle('hidden', mode !== 'normal');
+          tableWrap.classList.toggle('md:block', mode === 'normal');
+          mobileCards.classList.toggle('hidden', mode !== 'normal');
+          loadingEl.classList.toggle('hidden', mode !== 'loading');
+          emptyEl.classList.toggle('hidden', mode !== 'empty');
+          deniedEl.classList.toggle('hidden', mode !== 'denied');
+        });
+      });
+
+      // Render Invitations
+      const pendingListEl = document.getElementById('pending-invitations-list');
+      const receivedListEl = document.getElementById('received-invitations-list');
+      const renderInvitations = () => {
+        document.getElementById('pending-empty-state').classList.toggle('hidden', pendingInvites.length > 0);
+        pendingListEl.classList.toggle('hidden', pendingInvites.length === 0);
+        pendingListEl.innerHTML = pendingInvites.map(inv => `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-label text-label-md text-on-surface">${inv.email}</p>
+              <p class="font-body text-body-sm text-on-surface-muted">${inv.content} · ${inv.permission} · Sent ${inv.date}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-resend-inv="${inv.id}" class="px-2.5 py-1 rounded border border-border bg-surface font-label text-label-sm text-on-surface hover:bg-surface-subtle">Resend</button>
+              <button type="button" data-cancel-inv="${inv.id}" class="px-2.5 py-1 rounded border border-border bg-surface font-label text-label-sm text-danger hover:bg-surface-subtle">Cancel invitation</button>
+            </div>
+          </div>
+        `).join('');
+
+        document.getElementById('received-empty-state').classList.toggle('hidden', receivedInvites.length > 0);
+        receivedListEl.classList.toggle('hidden', receivedInvites.length === 0);
+        receivedListEl.innerHTML = receivedInvites.map(inv => `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <p class="font-label text-label-md text-on-surface">${inv.name}</p>
+              <p class="font-body text-body-sm text-on-surface-muted">Invited by ${inv.invitedBy} · ${inv.permission}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" data-accept-inv="${inv.id}" class="px-3 py-1 rounded bg-primary text-on-primary font-label text-label-sm hover:bg-on-primary-container">Accept</button>
+              <button type="button" data-decline-inv="${inv.id}" class="px-3 py-1 rounded border border-border bg-surface font-label text-label-sm text-on-surface hover:bg-surface-subtle">Decline</button>
+            </div>
+          </div>
+        `).join('');
+      };
+
+      document.getElementById('panel-invitations').addEventListener('click', (e) => {
+        const resendId = e.target.closest('[data-resend-inv]')?.dataset.resendInv;
+        const cancelId = e.target.closest('[data-cancel-inv]')?.dataset.cancelInv;
+        const acceptId = e.target.closest('[data-accept-inv]')?.dataset.acceptInv;
+        const declineId = e.target.closest('[data-decline-inv]')?.dataset.declineInv;
+
+        if (resendId) showToast('Invitation resent');
+        if (cancelId) {
+          pendingInvites = pendingInvites.filter(i => i.id !== cancelId);
+          document.getElementById('stat-pending-invitations').textContent = String(pendingInvites.length);
+          renderInvitations();
+          showToast('Invitation canceled');
+        }
+        if (acceptId) {
+          receivedInvites = receivedInvites.filter(i => i.id !== acceptId);
+          renderInvitations();
+          showToast('Invitation accepted');
+        }
+        if (declineId) {
+          receivedInvites = receivedInvites.filter(i => i.id !== declineId);
+          renderInvitations();
+          showToast('Invitation declined');
+        }
+      });
+
+      // Sharing Settings Modal
+      const shareModal = document.getElementById('share-modal');
+      const modalTitle = document.getElementById('share-modal-title');
+      const modalCollabList = document.getElementById('modal-collaborators-list');
+      const modalNoCollab = document.getElementById('modal-no-collaborators');
+
+      const renderModalCollabs = () => {
+        modalNoCollab.classList.toggle('hidden', modalCollaborators.length > 0);
+        modalCollabList.classList.toggle('hidden', modalCollaborators.length === 0);
+        modalCollabList.innerHTML = modalCollaborators.map((c, idx) => `
+          <li class="px-3 py-2.5 flex items-center justify-between gap-2">
+            <span class="font-body text-body-sm text-on-surface truncate">${c.email}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              <select data-collab-role-idx="${idx}" aria-label="Role for ${c.email}" class="px-2 py-1 rounded bg-background border border-border font-label text-label-sm text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                <option value="Viewer" ${c.role === 'Viewer' ? 'selected' : ''}>Viewer</option>
+                <option value="Commenter" ${c.role === 'Commenter' ? 'selected' : ''}>Commenter</option>
+                <option value="Editor" ${c.role === 'Editor' ? 'selected' : ''}>Editor</option>
+                <option value="Admin" ${c.role === 'Admin' ? 'selected' : ''}>Admin</option>
+              </select>
+              <button type="button" data-collab-remove-idx="${idx}" aria-label="Remove ${c.email}" class="p-1 rounded text-on-surface-muted hover:text-danger">
+                <i data-lucide="x" class="w-3.5 h-3.5" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+        `).join('');
+        lucide.createIcons();
+      };
+
+      const openShareModal = (title = 'AI Research Notes') => {
+        modalTitle.textContent = `Share "${title}"`;
+        renderModalCollabs();
+        shareModal.classList.remove('hidden');
+      };
+      const closeShareModal = () => shareModal.classList.add('hidden');
+
+      document.getElementById('header-invite-btn').addEventListener('click', () => openShareModal('AI Research Notes'));
+      document.getElementById('empty-invite-btn').addEventListener('click', () => openShareModal('AI Research Notes'));
+      document.getElementById('close-share-modal-btn').addEventListener('click', closeShareModal);
+      document.getElementById('modal-done-btn').addEventListener('click', closeShareModal);
+      document.getElementById('modal-copy-link-btn').addEventListener('click', () => showToast('Shareable link copied'));
+
+      document.getElementById('modal-invite-add-btn').addEventListener('click', () => {
+        const input = document.getElementById('modal-invite-email');
+        const role = document.getElementById('modal-invite-role').value;
+        const email = input.value.trim();
+        if (!email || !email.includes('@')) return;
+        modalCollaborators.push({ email, role });
+        input.value = '';
+        renderModalCollabs();
+        showToast(`Added ${email} as ${role}`);
+      });
+
+      // Link access warning toggle
+      const linkSelect = document.getElementById('link-access-select');
+      const linkDesc = document.getElementById('link-access-desc');
+      const linkWarn = document.getElementById('link-access-warning');
+      linkSelect.addEventListener('change', () => {
+        const anyone = linkSelect.value === 'anyone';
+        linkDesc.textContent = anyone
+          ? 'Anyone possessing the link can access, subject to the chosen permission.'
+          : 'Only invited people can access this page.';
+        linkWarn.classList.toggle('hidden', !anyone);
+      });
+
+      // Confirm Dialog
+      const confirmDialog = document.getElementById('confirm-dialog');
+      const openConfirm = (title, desc, onConfirm) => {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-desc').textContent = desc;
+        pendingConfirmCallback = onConfirm;
+        confirmDialog.classList.remove('hidden');
+      };
+      document.getElementById('confirm-cancel-btn').addEventListener('click', () => confirmDialog.classList.add('hidden'));
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        if (pendingConfirmCallback) pendingConfirmCallback();
+        confirmDialog.classList.add('hidden');
+      });
+
+      modalCollabList.addEventListener('click', (e) => {
+        const idx = e.target.closest('[data-collab-remove-idx]')?.dataset.collabRemoveIdx;
+        if (idx !== undefined) {
+          const email = modalCollaborators[idx].email;
+          openConfirm(`Remove ${email}?`, 'This collaborator will immediately lose access to this page.', () => {
+            modalCollaborators.splice(Number(idx), 1);
+            renderModalCollabs();
+            showToast('Collaborator removed');
+          });
+        }
+      });
+
+      // Row Context Menu
+      const ctxMenu = document.getElementById('row-context-menu');
+      document.addEventListener('click', (e) => {
+        const openShareBtn = e.target.closest('[data-open-share]');
+        if (openShareBtn) {
+          const item = sharedByMeItems.find(i => i.id === openShareBtn.dataset.openShare);
+          if (item) openShareModal(item.title);
+          return;
+        }
+        const menuBtn = e.target.closest('[data-row-menu]');
+        if (menuBtn) {
+          e.stopPropagation();
+          activeContextId = menuBtn.dataset.rowMenu;
+          const rect = menuBtn.getBoundingClientRect();
+          ctxMenu.style.top = `${Math.min(rect.bottom + 4, window.innerHeight - 160)}px`;
+          ctxMenu.style.left = `${Math.max(8, rect.right - 192)}px`;
+          ctxMenu.classList.remove('hidden');
+          return;
+        }
+        if (!ctxMenu.contains(e.target)) {
+          ctxMenu.classList.add('hidden');
+        }
+      });
+
+      ctxMenu.addEventListener('click', (e) => {
+        const action = e.target.closest('[data-ctx-action]')?.dataset.ctxAction;
+        if (!action || !activeContextId) return;
+        const item = sharedByMeItems.find(i => i.id === activeContextId);
+        ctxMenu.classList.add('hidden');
+        if (!item) return;
+
+        if (action === 'settings' || action === 'role') {
+          openShareModal(item.title);
+        } else if (action === 'copy') {
+          showToast('Collaborator link copied');
+        } else if (action === 'remove') {
+          openConfirm(`Remove access for "${item.title}"?`, 'All collaborators on this entry will lose access.', () => {
+            sharedByMeItems = sharedByMeItems.filter(i => i.id !== item.id);
+            renderSharedByMe();
+            showToast('Access removed');
+          });
+        }
+      });
+
+      renderSharedByMe();
+      renderInvitations();
+      lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>

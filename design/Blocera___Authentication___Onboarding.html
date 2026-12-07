@@ -1,0 +1,686 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In — Blocera</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="84567faec5d416ca===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-indigo': '#6366F1',
+        'primary': '#494BD6',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#F2EFFF',
+        'on-primary-container': '#2F2EBE',
+        'background': '#F7F8FA',
+        'surface': '#FFFFFF',
+        'surface-subtle': '#F4F5F7',
+        'on-surface': '#18181B',
+        'on-surface-muted': '#71717A',
+        'border': '#E5E7EB',
+        'border-subtle': '#F1F2F4',
+        'success': '#16A34A',
+        'on-success': '#272727',
+        'warning': '#D97706',
+        'on-warning': '#2A2A2A',
+        'danger': '#DC2626',
+        'on-danger': '#FFFFFF',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '10px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '-0.01em', fontWeight: '600' }],
+        'title-sm': ['15px', { lineHeight: '22px', letterSpacing: '-0.005em', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.01em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style id="blocera-theme-styles">
+    html.dark { color-scheme: dark; }
+    html.dark body,
+    html.dark .bg-background { background-color: #0F1117 !important; color: #F4F4F5 !important; }
+    html.dark .bg-surface { background-color: #181A20 !important; }
+    html.dark .bg-surface-subtle { background-color: #22252E !important; }
+    html.dark .bg-primary-container { background-color: #232146 !important; }
+    html.dark .text-on-surface { color: #F4F4F5 !important; }
+    html.dark .text-on-surface-muted { color: #A1A1AA !important; }
+    html.dark .text-on-primary-container { color: #C7D2FE !important; }
+    html.dark .border-border { border-color: #2E323D !important; }
+    html.dark .border-border-subtle { border-color: #242731 !important; }
+    html.dark .divide-border-subtle > :not([hidden]) ~ :not([hidden]) { border-color: #242731 !important; }
+    html.dark .hover\:bg-surface-subtle:hover { background-color: #22252E !important; }
+    html.dark .focus\:bg-surface:focus { background-color: #181A20 !important; }
+    html.dark .placeholder\:text-on-surface-muted::placeholder { color: #A1A1AA !important; }
+  </style>
+  <script>
+    (function () {
+      function applyTheme(dark) {
+        document.documentElement.classList.toggle('dark', dark);
+        var btn = document.getElementById('theme-toggle-btn');
+        var moon = document.getElementById('theme-icon-moon');
+        var sun = document.getElementById('theme-icon-sun');
+        if (btn) { btn.setAttribute('aria-pressed', dark ? 'true' : 'false'); btn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode'); }
+        if (moon) moon.classList.toggle('hidden', dark);
+        if (sun) sun.classList.toggle('hidden', !dark);
+      }
+      try {
+        var saved = localStorage.getItem('blocera-theme');
+        if (saved === 'dark') applyTheme(true);
+      } catch (e) {}
+      window.setBloceraTheme = function (mode) {
+        var dark = mode === 'dark' || (mode === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        applyTheme(dark);
+        try { localStorage.setItem('blocera-theme', mode); } catch (e) {}
+      };
+      window.toggleBloceraTheme = function () {
+        var isDark = !document.documentElement.classList.contains('dark');
+        window.setBloceraTheme(isDark ? 'dark' : 'light');
+      };
+      document.addEventListener('DOMContentLoaded', function () {
+        applyTheme(document.documentElement.classList.contains('dark'));
+      });
+    })();
+  </script>
+</head>
+<body class="bg-background text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+
+  <div class="min-h-screen grid grid-cols-1 lg:grid-cols-12">
+
+    <!-- LEFT SECTION — BRAND PANEL (Desktop only; compact logo used on mobile) -->
+    <aside aria-label="Blocera Workspace Overview" class="hidden lg:flex lg:col-span-5 bg-surface border-r border-border p-gutter-xl flex-col justify-between min-h-screen">
+      <div>
+        <!-- Brand Mark -->
+        <a href="../home-dashboard/HomeDashboard.html" class="inline-flex items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo rounded">
+          <svg width="28" height="28" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="26" height="26" rx="7" fill="#6366F1"></rect>
+            <rect x="6" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF"></rect>
+            <rect x="14" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF" fill-opacity="0.72"></rect>
+            <rect x="6" y="14" width="14" height="6" rx="1.5" fill="#FFFFFF"></rect>
+          </svg>
+          <span data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface tracking-tight">Blocera</span>
+        </a>
+
+        <div class="mt-10">
+          <p data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Think Clearly. Organize Everything.</p>
+          <h2 data-design-text-token="headline-lg" class="mt-2 font-headline text-headline-lg text-on-surface text-balance">
+            Your ideas deserve a better workspace.
+          </h2>
+        </div>
+
+        <!-- Tasteful Abstract Block Workspace Preview -->
+        <div class="mt-8 rounded-lg bg-background border border-border p-5 flex flex-col gap-3" aria-hidden="true">
+          <div class="flex items-center justify-between pb-2.5 border-b border-border-subtle">
+            <div class="flex items-center gap-2">
+              <span class="w-5 h-5 rounded bg-primary-container text-on-primary-container flex items-center justify-center">
+                <i data-lucide="file-text" class="w-3 h-3"></i>
+              </span>
+              <span class="font-label text-label-sm text-on-surface">Research &amp; Architecture</span>
+            </div>
+            <span class="px-2 py-0.5 rounded-sm bg-surface border border-border font-label text-label-sm text-on-surface">Workspace</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div class="p-3 rounded bg-surface border border-border-subtle flex flex-col gap-1.5">
+              <span class="w-16 h-2 rounded-sm bg-on-surface/20"></span>
+              <span class="w-full h-1.5 rounded-sm bg-border"></span>
+              <span class="w-3/4 h-1.5 rounded-sm bg-border"></span>
+            </div>
+            <div class="p-3 rounded bg-primary-container border border-border-subtle flex flex-col gap-1.5">
+              <span class="w-12 h-2 rounded-sm bg-primary/40"></span>
+              <span class="w-full h-1.5 rounded-sm bg-primary/20"></span>
+              <span class="w-2/3 h-1.5 rounded-sm bg-primary/20"></span>
+            </div>
+          </div>
+          <div class="p-3 rounded bg-surface border border-border-subtle flex items-center gap-2.5">
+            <i data-lucide="check-square" class="w-3.5 h-3.5 text-brand-indigo"></i>
+            <span class="font-body text-body-sm text-on-surface">Connect notes, tasks, and references in blocks</span>
+          </div>
+        </div>
+
+        <!-- Three Short Benefits -->
+        <ul class="mt-8 flex flex-col gap-3">
+          <li class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <i data-lucide="zap" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Capture ideas effortlessly.</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Organize everything in one place.</span>
+          </li>
+          <li class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            </span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Turn thoughts into meaningful work.</span>
+          </li>
+        </ul>
+      </div>
+
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-muted">
+        Blocera Knowledge Workspace
+      </p>
+    </aside>
+
+    <!-- RIGHT SECTION — AUTHENTICATION & ONBOARDING FLOW -->
+    <main class="lg:col-span-7 flex flex-col justify-between p-gutter-md sm:p-gutter-xl min-h-screen">
+
+      <!-- Top Bar: Compact Mobile Logo + Interactive Flow Switcher -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <a href="../home-dashboard/HomeDashboard.html" class="lg:hidden inline-flex items-center gap-2">
+          <svg width="24" height="24" viewBox="0 0 26 26" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <rect width="26" height="26" rx="7" fill="#6366F1"></rect>
+            <rect x="6" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF"></rect>
+            <rect x="14" y="6" width="6" height="6" rx="1.5" fill="#FFFFFF" fill-opacity="0.72"></rect>
+            <rect x="6" y="14" width="14" height="6" rx="1.5" fill="#FFFFFF"></rect>
+          </svg>
+          <span class="font-title text-title-sm text-on-surface">Blocera</span>
+        </a>
+
+        <!-- Screen / State Switcher + Theme Toggle -->
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:ml-auto">
+          <button id="theme-toggle-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Switch to dark mode" aria-pressed="false" onclick="window.toggleBloceraTheme &amp;&amp; window.toggleBloceraTheme()" class="inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-muted hover:text-on-surface hover:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo transition-colors duration-state-change ease-state-change shrink-0">
+            <i id="theme-icon-moon" data-lucide="moon" class="w-4 h-4" aria-hidden="true"></i>
+            <i id="theme-icon-sun" data-lucide="sun" class="w-4 h-4 hidden" aria-hidden="true"></i>
+          </button>
+          <label for="auth-flow-select" class="font-label text-label-sm text-on-surface-muted shrink-0">Screen:</label>
+          <select id="auth-flow-select" aria-label="Switch authentication or onboarding screen" class="py-1 pl-2.5 pr-7 rounded bg-surface border border-border font-label text-label-sm text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            <option value="signin" selected>1. Sign In (Default)</option>
+            <option value="signup">2. Create Account</option>
+            <option value="forgot">3. Forgot Password</option>
+            <option value="reset">4. Reset Password</option>
+            <option value="verify">5. Email Verification</option>
+            <option value="onboard-1">6. Onboarding — Welcome</option>
+            <option value="onboard-2">7. Onboarding — Workspace Setup</option>
+            <option value="onboard-3">8. Onboarding — Personalize</option>
+            <option value="onboard-4">9. Onboarding — Ready</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Centered Form Surface -->
+      <div class="w-full max-w-md mx-auto my-8 rounded-lg bg-surface border border-border p-gutter-lg sm:p-gutter-xl">
+
+        <!-- 1. SIGN IN SCREEN (Default) -->
+        <section id="view-signin" class="auth-view flex flex-col gap-5">
+          <div>
+            <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">
+              Welcome back
+            </h1>
+            <p data-design-text-token="body-md" class="mt-1 font-body text-body-md text-on-surface-muted">
+              Sign in to continue to your Blocera workspace.
+            </p>
+          </div>
+
+          <div id="signin-error-box" role="alert" class="hidden p-3 rounded bg-surface-subtle border border-danger flex items-start gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 text-danger shrink-0 mt-0.5" aria-hidden="true"></i>
+            <p id="signin-error-text" class="font-body text-body-sm text-danger">Email or password is incorrect.</p>
+          </div>
+
+          <form id="signin-form" class="flex flex-col gap-4" novalidate>
+            <div>
+              <label for="signin-email" class="block font-label text-label-sm text-on-surface mb-1">Email address</label>
+              <input id="signin-email" type="email" autocomplete="email" placeholder="you@company.com" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              <p id="signin-email-err" class="hidden mt-1 font-body text-body-sm text-danger">Please enter a valid email address.</p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label for="signin-password" class="font-label text-label-sm text-on-surface">Password</label>
+                <button type="button" data-go-view="forgot" class="font-label text-label-sm text-primary hover:underline">Forgot password?</button>
+              </div>
+              <div class="relative">
+                <input id="signin-password" type="password" autocomplete="current-password" placeholder="Enter your password" class="w-full pl-3 pr-10 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                <button type="button" data-toggle-pwd="signin-password" aria-label="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-on-surface-muted hover:text-on-surface">
+                  <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+              <p id="signin-pwd-err" class="hidden mt-1 font-body text-body-sm text-danger">Password is required.</p>
+            </div>
+
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" class="rounded border-border text-primary focus:ring-brand-indigo">
+              <span class="font-body text-body-sm text-on-surface">Remember me</span>
+            </label>
+
+            <button id="signin-submit-btn" type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-indigo focus-visible:ring-offset-2 transition-colors duration-state-change">
+              <span>Sign In</span>
+            </button>
+          </form>
+
+          <div class="relative flex items-center py-1">
+            <div class="flex-grow border-t border-border"></div>
+            <span class="px-3 font-label text-label-sm text-on-surface-muted">OR</span>
+            <div class="flex-grow border-t border-border"></div>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <button type="button" id="google-signin-btn" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface border border-border font-label text-label-md text-on-surface hover:bg-surface-subtle transition-colors duration-state-change">
+              <i data-lucide="chrome" class="w-4 h-4 text-on-surface-muted" aria-hidden="true"></i>
+              <span>Continue with Google</span>
+            </button>
+            <p class="font-body text-body-sm text-on-surface-muted text-center">Optional SSO sign-in when configured for your workspace.</p>
+          </div>
+
+          <p class="font-body text-body-sm text-on-surface-muted text-center">
+            Don&#39;t have an account? <button type="button" data-go-view="signup" class="font-label text-label-sm text-primary hover:underline">Create one.</button>
+          </p>
+        </section>
+
+        <!-- 2. CREATE ACCOUNT SCREEN -->
+        <section id="view-signup" class="auth-view hidden flex-col gap-5">
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface">Create your account</h1>
+            <p class="mt-1 font-body text-body-md text-on-surface-muted">Start building a workspace for your ideas.</p>
+          </div>
+
+          <form id="signup-form" class="flex flex-col gap-3.5" novalidate>
+            <div>
+              <label for="signup-name" class="block font-label text-label-sm text-on-surface mb-1">Full name</label>
+              <input id="signup-name" type="text" placeholder="Abhinandan Subedi" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </div>
+
+            <div>
+              <label for="signup-email" class="block font-label text-label-sm text-on-surface mb-1">Email address</label>
+              <input id="signup-email" type="email" placeholder="you@company.com" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </div>
+
+            <div>
+              <label for="signup-password" class="block font-label text-label-sm text-on-surface mb-1">Password</label>
+              <div class="relative">
+                <input id="signup-password" type="password" placeholder="At least 8 characters" class="w-full pl-3 pr-10 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+                <button type="button" data-toggle-pwd="signup-password" aria-label="Show password" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded text-on-surface-muted hover:text-on-surface">
+                  <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+                </button>
+              </div>
+              <p class="mt-1 font-body text-body-sm text-on-surface-muted">Use 8+ characters with a mix of letters and numbers.</p>
+            </div>
+
+            <div>
+              <label for="signup-confirm" class="block font-label text-label-sm text-on-surface mb-1">Confirm password</label>
+              <input id="signup-confirm" type="password" placeholder="Repeat password" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface placeholder:text-on-surface-muted focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              <p id="signup-err" class="hidden mt-1 font-body text-body-sm text-danger">Please check your inputs and ensure passwords match.</p>
+            </div>
+
+            <label class="inline-flex items-start gap-2 cursor-pointer">
+              <input id="signup-terms" type="checkbox" class="mt-0.5 rounded border-border text-primary focus:ring-brand-indigo">
+              <span class="font-body text-body-sm text-on-surface-muted">I agree to the Terms of Service and Privacy Policy.</span>
+            </label>
+
+            <button type="submit" class="w-full px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container transition-colors duration-state-change">
+              Create Account
+            </button>
+          </form>
+
+          <button type="button" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-surface border border-border font-label text-label-md text-on-surface hover:bg-surface-subtle">
+            <i data-lucide="chrome" class="w-4 h-4 text-on-surface-muted" aria-hidden="true"></i>
+            <span>Sign up with Google</span>
+          </button>
+
+          <p class="font-body text-body-sm text-on-surface-muted text-center">
+            Already have an account? <button type="button" data-go-view="signin" class="font-label text-label-sm text-primary hover:underline">Sign in.</button>
+          </p>
+        </section>
+
+        <!-- 3. FORGOT PASSWORD SCREEN -->
+        <section id="view-forgot" class="auth-view hidden flex-col gap-5">
+          <div id="forgot-form-wrap" class="flex flex-col gap-4">
+            <div>
+              <h1 class="font-headline text-headline-lg text-on-surface">Forgot your password?</h1>
+              <p class="mt-1 font-body text-body-md text-on-surface-muted">Enter your email address and Blocera can send a password reset link if an account exists.</p>
+            </div>
+            <form id="forgot-form" class="flex flex-col gap-4">
+              <div>
+                <label for="forgot-email" class="block font-label text-label-sm text-on-surface mb-1">Email address</label>
+                <input id="forgot-email" type="email" required placeholder="you@company.com" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:bg-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+              </div>
+              <button type="submit" class="w-full px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Send Reset Link</button>
+            </form>
+            <button type="button" data-go-view="signin" class="font-label text-label-sm text-on-surface-muted hover:text-on-surface text-center">Back to Sign In</button>
+          </div>
+
+          <!-- Submitted State -->
+          <div id="forgot-sent-wrap" class="hidden flex-col items-center text-center gap-3 py-4">
+            <span class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+              <i data-lucide="mail-check" class="w-5 h-5" aria-hidden="true"></i>
+            </span>
+            <h2 class="font-title text-title-lg text-on-surface">Check your inbox</h2>
+            <p class="font-body text-body-md text-on-surface-muted">A password reset email has been requested for your address. Follow the link once it arrives.</p>
+            <div class="flex flex-col w-full gap-2 pt-2">
+              <button type="button" data-go-view="reset" class="w-full px-4 py-2 rounded bg-primary text-on-primary font-label text-label-md">Open Reset Link Preview</button>
+              <button type="button" data-go-view="signin" class="w-full px-4 py-2 rounded border border-border bg-surface font-label text-label-md text-on-surface">Back to Sign In</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. RESET PASSWORD SCREEN -->
+        <section id="view-reset" class="auth-view hidden flex-col gap-5">
+          <div class="flex items-center justify-between gap-2">
+            <h1 class="font-headline text-headline-lg text-on-surface">Create a new password</h1>
+            <button type="button" id="toggle-expired-reset" class="px-2 py-1 rounded border border-border font-label text-label-sm text-on-surface-muted hover:text-on-surface">Toggle Expired</button>
+          </div>
+
+          <div id="reset-expired-state" class="hidden p-4 rounded-lg bg-surface-subtle border border-danger flex flex-col gap-2">
+            <p class="font-label text-label-md text-danger">This reset link has expired or is invalid.</p>
+            <p class="font-body text-body-sm text-on-surface-muted">Request a new password reset link to continue.</p>
+            <button type="button" data-go-view="forgot" class="self-start px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Request New Link</button>
+          </div>
+
+          <form id="reset-form" class="flex flex-col gap-4">
+            <div>
+              <label for="reset-new-pwd" class="block font-label text-label-sm text-on-surface mb-1">New password</label>
+              <input id="reset-new-pwd" type="password" required placeholder="At least 8 characters" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </div>
+            <div>
+              <label for="reset-confirm-pwd" class="block font-label text-label-sm text-on-surface mb-1">Confirm new password</label>
+              <input id="reset-confirm-pwd" type="password" required placeholder="Repeat new password" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </div>
+            <ul class="text-on-surface-muted font-body text-body-sm list-disc pl-5 flex flex-col gap-1">
+              <li>Minimum 8 characters</li>
+              <li>At least one uppercase letter and one number</li>
+            </ul>
+            <button type="submit" class="w-full px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Reset Password</button>
+          </form>
+
+          <div id="reset-success-state" class="hidden p-4 rounded-lg bg-surface-subtle border border-border flex flex-col gap-2">
+            <p class="font-label text-label-md text-on-surface">Password updated</p>
+            <p class="font-body text-body-sm text-on-surface-muted">Your password has been reset. You can now sign in.</p>
+            <button type="button" data-go-view="signin" class="self-start px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Back to Sign In</button>
+          </div>
+        </section>
+
+        <!-- 5. EMAIL VERIFICATION SCREEN -->
+        <section id="view-verify" class="auth-view hidden flex-col gap-4 text-center items-center">
+          <span class="w-11 h-11 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+            <i data-lucide="mail" class="w-5 h-5" aria-hidden="true"></i>
+          </span>
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface">Verify your email</h1>
+            <p class="mt-1 font-body text-body-md text-on-surface-muted">
+              We&#39;ve prepared a verification email for your account. Follow the link in that email to continue.
+            </p>
+          </div>
+          <p class="px-3 py-1.5 rounded bg-surface-subtle border border-border font-label text-label-sm text-on-surface">
+            abhinandan@example.com
+          </p>
+          <p id="verify-status-msg" class="hidden font-body text-body-sm text-on-surface-muted"></p>
+          <div class="w-full flex flex-col gap-2 pt-2">
+            <button type="button" id="verify-confirm-btn" class="w-full px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">
+              I&#39;ve Verified My Email
+            </button>
+            <button type="button" id="verify-resend-btn" class="w-full px-4 py-2 rounded border border-border bg-surface font-label text-label-md text-on-surface hover:bg-surface-subtle">
+              Resend Verification Email
+            </button>
+          </div>
+          <button type="button" data-go-view="signup" class="font-label text-label-sm text-primary hover:underline">Use a Different Email</button>
+        </section>
+
+        <!-- 6. ONBOARDING STEP 1 — WELCOME -->
+        <section id="view-onboard-1" class="auth-view hidden flex-col gap-5 text-center items-center py-4">
+          <span class="w-12 h-12 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center">
+            <i data-lucide="layers" class="w-6 h-6" aria-hidden="true"></i>
+          </span>
+          <div>
+            <p class="font-label text-label-sm text-primary">Step 1 of 4</p>
+            <h1 class="mt-1 font-headline text-headline-lg text-on-surface">Welcome to Blocera</h1>
+            <p class="mt-1 font-body text-body-md text-on-surface-muted">Let&#39;s create a workspace where your ideas can grow.</p>
+          </div>
+          <button type="button" data-go-view="onboard-2" class="w-full px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">
+            Get Started
+          </button>
+        </section>
+
+        <!-- 7. ONBOARDING STEP 2 — WORKSPACE SETUP -->
+        <section id="view-onboard-2" class="auth-view hidden flex-col gap-5">
+          <div>
+            <p class="font-label text-label-sm text-primary">Step 2 of 4</p>
+            <h1 class="mt-1 font-headline text-headline-lg text-on-surface">Create your workspace</h1>
+            <p class="mt-1 font-body text-body-md text-on-surface-muted">A workspace holds your notebooks, pages, and shared collaborations.</p>
+          </div>
+
+          <div class="flex flex-col gap-4">
+            <div>
+              <label for="ob-ws-name" class="block font-label text-label-sm text-on-surface mb-1">Workspace name</label>
+              <input id="ob-ws-name" type="text" value="Personal Workspace" class="w-full px-3 py-2 rounded bg-background border border-border font-body text-body-md text-on-surface focus:border-brand-indigo focus-visible:ring-2 focus-visible:ring-primary focus:outline-none">
+            </div>
+
+            <div>
+              <span class="block font-label text-label-sm text-on-surface mb-1.5">Workspace icon</span>
+              <div class="flex items-center gap-2">
+                <button type="button" class="ob-icon-btn w-10 h-10 rounded-lg border-2 border-brand-indigo bg-primary-container text-on-primary-container flex items-center justify-center" aria-label="Layers icon"><i data-lucide="layers" class="w-4 h-4"></i></button>
+                <button type="button" class="ob-icon-btn w-10 h-10 rounded-lg border border-border bg-surface text-on-surface flex items-center justify-center" aria-label="Book icon"><i data-lucide="book-open" class="w-4 h-4"></i></button>
+                <button type="button" class="ob-icon-btn w-10 h-10 rounded-lg border border-border bg-surface text-on-surface flex items-center justify-center" aria-label="Code icon"><i data-lucide="code-2" class="w-4 h-4"></i></button>
+                <button type="button" class="ob-icon-btn w-10 h-10 rounded-lg border border-border bg-surface text-on-surface flex items-center justify-center" aria-label="Briefcase icon"><i data-lucide="briefcase" class="w-4 h-4"></i></button>
+              </div>
+            </div>
+
+            <button type="button" data-go-view="onboard-3" class="w-full px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">
+              Create Workspace
+            </button>
+          </div>
+        </section>
+
+        <!-- 8. ONBOARDING STEP 3 — PERSONALIZE -->
+        <section id="view-onboard-3" class="auth-view hidden flex-col gap-5">
+          <div>
+            <p class="font-label text-label-sm text-primary">Step 3 of 4</p>
+            <h1 class="mt-1 font-headline text-headline-lg text-on-surface">Personalize your workspace</h1>
+            <p class="mt-1 font-body text-body-md text-on-surface-muted">What do you primarily want to use Blocera for? Select all that apply.</p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button type="button" class="ob-use-card p-3 rounded-lg border-2 border-brand-indigo bg-primary-container text-left font-label text-label-sm text-on-primary-container">Studying &amp; Learning</button>
+            <button type="button" class="ob-use-card p-3 rounded-lg border border-border bg-surface text-left font-label text-label-sm text-on-surface hover:bg-surface-subtle">Software Development</button>
+            <button type="button" class="ob-use-card p-3 rounded-lg border border-border bg-surface text-left font-label text-label-sm text-on-surface hover:bg-surface-subtle">Content Creation</button>
+            <button type="button" class="ob-use-card p-3 rounded-lg border border-border bg-surface text-left font-label text-label-sm text-on-surface hover:bg-surface-subtle">Project Management</button>
+            <button type="button" class="ob-use-card p-3 rounded-lg border border-border bg-surface text-left font-label text-label-sm text-on-surface hover:bg-surface-subtle">Personal Knowledge Management</button>
+            <button type="button" class="ob-use-card p-3 rounded-lg border border-border bg-surface text-left font-label text-label-sm text-on-surface hover:bg-surface-subtle">Business &amp; Team Work</button>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <button type="button" data-go-view="onboard-4" class="w-full px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">Continue</button>
+            <button type="button" data-go-view="onboard-4" class="font-label text-label-sm text-on-surface-muted hover:text-on-surface text-center py-1">Skip for now</button>
+          </div>
+        </section>
+
+        <!-- 9. ONBOARDING STEP 4 — COMPLETION -->
+        <section id="view-onboard-4" class="auth-view hidden flex-col gap-5 text-center items-center py-4">
+          <span class="w-12 h-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+            <i data-lucide="check" class="w-6 h-6" aria-hidden="true"></i>
+          </span>
+          <div>
+            <p class="font-label text-label-sm text-primary">Step 4 of 4</p>
+            <h1 class="mt-1 font-headline text-headline-lg text-on-surface">Your workspace is ready.</h1>
+            <p class="mt-1 font-body text-body-md text-on-surface-muted">Everything is set up. Start capturing notes and organizing your work.</p>
+          </div>
+          <a href="../home-dashboard/HomeDashboard.html" class="w-full inline-flex items-center justify-center px-4 py-2.5 rounded bg-primary text-on-primary font-label text-label-md hover:bg-on-primary-container">
+            Open My Workspace
+          </a>
+        </section>
+
+      </div>
+
+      <!-- Subtle Footer -->
+      <p class="font-body text-body-sm text-on-surface-muted text-center">
+        Blocera — Think Clearly. Organize Everything.
+      </p>
+
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const views = document.querySelectorAll('.auth-view');
+      const flowSelect = document.getElementById('auth-flow-select');
+
+      const showView = (id) => {
+        views.forEach(v => {
+          const active = v.id === `view-${id}`;
+          v.classList.toggle('hidden', !active);
+          if (active) v.classList.add('flex');
+        });
+        flowSelect.value = id;
+      };
+
+      flowSelect.addEventListener('change', (e) => showView(e.target.value));
+      document.querySelectorAll('[data-go-view]').forEach(btn => {
+        btn.addEventListener('click', () => showView(btn.dataset.goView));
+      });
+
+      // Password show/hide toggles
+      document.querySelectorAll('[data-toggle-pwd]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById(btn.dataset.togglePwd);
+          const isPwd = input.type === 'password';
+          input.type = isPwd ? 'text' : 'password';
+          btn.setAttribute('aria-label', isPwd ? 'Hide password' : 'Show password');
+        });
+      });
+
+      // Sign In Validation
+      document.getElementById('signin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = document.getElementById('signin-email').value.trim();
+        const pwd = document.getElementById('signin-password').value;
+        const emailErr = document.getElementById('signin-email-err');
+        const pwdErr = document.getElementById('signin-pwd-err');
+        emailErr.classList.toggle('hidden', email.includes('@'));
+        pwdErr.classList.toggle('hidden', pwd.length > 0);
+        if (email.includes('@') && pwd.length > 0) {
+          showView('onboard-1');
+        }
+      });
+
+      // Sign Up Validation
+      document.getElementById('signup-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const pwd = document.getElementById('signup-password').value;
+        const conf = document.getElementById('signup-confirm').value;
+        const terms = document.getElementById('signup-terms').checked;
+        const err = document.getElementById('signup-err');
+        if (pwd.length < 8 || pwd !== conf || !terms) {
+          err.classList.remove('hidden');
+          return;
+        }
+        err.classList.add('hidden');
+        showView('verify');
+      });
+
+      // Forgot Password
+      document.getElementById('forgot-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('forgot-form-wrap').classList.add('hidden');
+        document.getElementById('forgot-sent-wrap').classList.remove('hidden');
+        document.getElementById('forgot-sent-wrap').classList.add('flex');
+      });
+
+      // Reset Password
+      document.getElementById('toggle-expired-reset').addEventListener('click', () => {
+        document.getElementById('reset-expired-state').classList.toggle('hidden');
+        document.getElementById('reset-form').classList.toggle('hidden');
+      });
+      document.getElementById('reset-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        document.getElementById('reset-form').classList.add('hidden');
+        document.getElementById('reset-success-state').classList.remove('hidden');
+      });
+
+      // Email Verification
+      document.getElementById('verify-confirm-btn').addEventListener('click', () => {
+        const msg = document.getElementById('verify-status-msg');
+        msg.textContent = 'Verification check pending — proceeding to workspace setup once confirmed.';
+        msg.classList.remove('hidden');
+        setTimeout(() => showView('onboard-1'), 500);
+      });
+      document.getElementById('verify-resend-btn').addEventListener('click', (e) => {
+        const btn = e.currentTarget;
+        btn.disabled = true;
+        btn.textContent = 'Resend available in 30s';
+        const msg = document.getElementById('verify-status-msg');
+        msg.textContent = 'Verification email requested.';
+        msg.classList.remove('hidden');
+      });
+
+      // Onboarding icon & use-case multi-select
+      document.querySelectorAll('.ob-icon-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ob-icon-btn').forEach(b => {
+            const active = b === btn;
+            b.classList.toggle('border-2', active);
+            b.classList.toggle('border-brand-indigo', active);
+            b.classList.toggle('bg-primary-container', active);
+            b.classList.toggle('text-on-primary-container', active);
+            b.classList.toggle('border', !active);
+            b.classList.toggle('border-border', !active);
+            b.classList.toggle('bg-surface', !active);
+          });
+        });
+      });
+
+      document.querySelectorAll('.ob-use-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const active = card.classList.toggle('border-brand-indigo');
+          card.classList.toggle('border-2', active);
+          card.classList.toggle('bg-primary-container', active);
+          card.classList.toggle('text-on-primary-container', active);
+          card.classList.toggle('border-border', !active);
+          card.classList.toggle('bg-surface', !active);
+          card.classList.toggle('text-on-surface', !active);
+        });
+      });
+
+      lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>
