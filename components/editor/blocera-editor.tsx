@@ -126,6 +126,68 @@ function countWordsAndBlocks(doc: JSONContent): { words: number; chars: number; 
   };
 }
 
+const DRAFT_TTL_MS = 24 * 60 * 60 * 1000;
+const DRAFT_MAX_BYTES = 200 * 1024;
+
+interface StoredDraft {
+  savedAt?: number;
+  title?: string;
+  subtitle?: string;
+  content?: JSONContent;
+}
+
+function readDraft(key: string): StoredDraft | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = window.localStorage.getItem(key);
+    if (!raw) return null;
+    if (raw.length > DRAFT_MAX_BYTES) {
+      window.localStorage.removeItem(key);
+      return null;
+    }
+    const parsed = JSON.parse(raw) as StoredDraft;
+    if (typeof parsed.savedAt !== 'number' || Date.now() - parsed.savedAt > DRAFT_TTL_MS) {
+      window.localStorage.removeItem(key);
+      return null;
+    }
+    return parsed;
+  } catch {
+    try {
+      window.localStorage.removeItem(key);
+    } catch {
+      // Ignore.
+    }
+    return null;
+  }
+}
+
+function writeDraft(
+  key: string,
+  draft: Required<Pick<StoredDraft, 'title' | 'subtitle' | 'content'>>
+): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const payload = JSON.stringify({ ...draft, savedAt: Date.now() });
+    if (payload.length > DRAFT_MAX_BYTES) {
+      // A draft this large risks the localStorage quota; skip rather than persist unbounded content.
+      window.localStorage.removeItem(key);
+      return;
+    }
+    window.localStorage.setItem(key, payload);
+  } catch {
+    // Ignore quota warnings.
+  }
+}
+
+function removeDraft(key: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.removeItem(key);
+  } catch {
+    // Ignore.
+  }
+}
+
 function docToMarkdown(title: string, doc: JSONContent): string {
   const lines: string[] = [`# ${title}`, ''];
   for (const node of doc.content ?? []) {
@@ -206,6 +268,7 @@ export function BloceraEditor({ page }: { page: PageDocument }) {
   const notebooks = useWorkspaceStore((state) => state.notebooks);
   const folders = useWorkspaceStore((state) => state.folders);
   const editorPrefs = useWorkspaceStore((state) => state.editorPrefs);
+  const userId = useWorkspaceStore((state) => state.user.id);
   const updatePage = useWorkspaceStore((state) => state.updatePage);
   const toggleFavoritePage = useWorkspaceStore((state) => state.toggleFavoritePage);
   const addCommentToPage = useWorkspaceStore((state) => state.addCommentToPage);
@@ -241,7 +304,7 @@ export function BloceraEditor({ page }: { page: PageDocument }) {
   const [hasSelection, setHasSelection] = useState(false);
 
   const saveTimerRef = useRef<number | null>(null);
-  const draftKey = `blocera-draft-${page.id}`;
+  const draftKey = `blocera-draft-${userId || 'guest'}-${page.id}`;
 
   const persistUpdate = useCallback(
     (nextTitle: string, nextSubtitle: string, nextContent: JSONContent) => {
@@ -249,14 +312,7 @@ export function BloceraEditor({ page }: { page: PageDocument }) {
       if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
 
       // Save immediate local backup draft to prevent data loss on sudden close
-      try {
-        localStorage.setItem(
-          draftKey,
-          JSON.stringify({ title: nextTitle, subtitle: nextSubtitle, content: nextContent, savedAt: Date.now() })
-        );
-      } catch {
-        // Ignore quota warnings
-      }
+      writeDraft(draftKey, { title: nextTitle, subtitle: nextSubtitle, content: nextContent });
 
       saveTimerRef.current = window.setTimeout(() => {
         try {
@@ -265,7 +321,7 @@ export function BloceraEditor({ page }: { page: PageDocument }) {
             subtitle: nextSubtitle,
             content: nextContent,
           });
-          localStorage.removeItem(draftKey);
+          removeDraft(draftKey);
           setSaveState('saved');
         } catch {
           setSaveState('error');
@@ -337,16 +393,11 @@ export function BloceraEditor({ page }: { page: PageDocument }) {
     },
   });
 
-  // Check if an unpersisted draft exists in localStorage
+  // Check if an unpersisted (non-expired) draft exists in localStorage
   useEffect(() => {
     const rafId = window.requestAnimationFrame(() => {
-      try {
-        const raw = localStorage.getItem(draftKey);
-        if (raw) {
-          setHasUnsavedDraftBanner(true);
-        }
-      } catch {
-        // Ignore
+      if (readDraft(draftKey)) {
+        setHasUnsavedDraftBanner(true);
       }
     });
     return () => {
@@ -357,9 +408,8 @@ export function BloceraEditor({ page }: { page: PageDocument }) {
 
   const restoreDraft = () => {
     try {
-      const raw = localStorage.getItem(draftKey);
-      if (!raw || !editor) return;
-      const parsed = JSON.parse(raw) as { title?: string; subtitle?: string; content?: JSONContent };
+      const parsed = readDraft(draftKey);
+      if (!parsed || !editor) return;
       if (parsed.title) setTitle(parsed.title);
       if (parsed.subtitle) setSubtitle(parsed.subtitle);
       if (parsed.content) {
@@ -863,7 +913,7 @@ export function BloceraEditor({ page }: { page: PageDocument }) {
               <button
                 type="button"
                 onClick={() => {
-                  localStorage.removeItem(draftKey);
+                  removeDraft(draftKey);
                   setHasUnsavedDraftBanner(false);
                 }}
                 className="rounded-md border border-border bg-surface px-2.5 py-1 font-medium text-on-surface-muted"

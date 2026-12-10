@@ -84,24 +84,26 @@ export default function SharingCollaborationPage() {
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface p-1 text-xs">
-            <span className="px-2 text-[11px] text-on-surface-muted">UI State:</span>
-            {(['active', 'loading', 'empty', 'restricted'] as const).map((st) => (
-              <button
-                key={st}
-                type="button"
-                onClick={() => setViewStatePreview(st)}
-                className={cn(
-                  'rounded-md px-2 py-1 capitalize transition-colors',
-                  viewStatePreview === st
-                    ? 'bg-primary-container text-on-primary-container font-semibold'
-                    : 'text-on-surface-muted hover:text-on-surface'
-                )}
-              >
-                {st}
-              </button>
-            ))}
-          </div>
+          {capabilities.demoMode && (
+            <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface p-1 text-xs">
+              <span className="px-2 text-[11px] text-on-surface-muted">UI State:</span>
+              {(['active', 'loading', 'empty', 'restricted'] as const).map((st) => (
+                <button
+                  key={st}
+                  type="button"
+                  onClick={() => setViewStatePreview(st)}
+                  className={cn(
+                    'rounded-md px-2 py-1 capitalize transition-colors',
+                    viewStatePreview === st
+                      ? 'bg-primary-container text-on-primary-container font-semibold'
+                      : 'text-on-surface-muted hover:text-on-surface'
+                  )}
+                >
+                  {st}
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex items-start gap-2.5 rounded-xl border border-primary/25 bg-primary-container/40 px-4 py-3 text-xs text-on-surface">

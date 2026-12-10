@@ -40,7 +40,7 @@ import { NewNotebookModal } from '@/components/dialogs/new-notebook-modal';
 import { HelpSupportModal } from '@/components/dialogs/help-support-modal';
 import { CommandSearchModal } from '@/components/dialogs/command-search-modal';
 import { useWorkspaceStore } from '@/stores/workspace-store';
-import { apiFetch, type FullServerSnapshot } from '@/services/workspace-service';
+import { apiFetch } from '@/services/workspace-service';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { cn } from '@/lib/utils';
 import type { Notebook } from '@/types/blocera';
@@ -87,7 +87,7 @@ export function WorkspaceShell({
 
   const user = useWorkspaceStore((state) => state.user);
   const authStatus = useWorkspaceStore((state) => state.authStatus);
-  const hydrateFromServer = useWorkspaceStore((state) => state.hydrateFromServer);
+  const clearLocalWorkspaceData = useWorkspaceStore((state) => state.clearLocalWorkspaceData);
   const pushToast = useWorkspaceStore((state) => state.pushToast);
   const workspaceName = useWorkspaceStore((state) => state.workspaceName);
   const currentPlan = useWorkspaceStore((state) => state.currentPlan);
@@ -681,20 +681,14 @@ export function WorkspaceShell({
                       type="button"
                       onClick={async () => {
                         setProfileMenuOpen(false);
+                        // Clear local content synchronously so it never survives a failed network logout.
+                        clearLocalWorkspaceData();
                         const supabase = getSupabaseBrowserClient();
                         if (supabase) {
                           await supabase.auth.signOut().catch(() => {});
                         }
-                        const res = await apiFetch<{
-                          authenticated: boolean;
-                          snapshot: FullServerSnapshot;
-                        }>('/api/auth/logout', { method: 'POST' });
-                        if (res.ok && res.data?.snapshot) {
-                          hydrateFromServer(res.data.snapshot, {
-                            authenticated: false,
-                            sessionToken: '',
-                          });
-                        }
+                        await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+                        clearLocalWorkspaceData();
                         pushToast('Signed out');
                         router.push('/auth');
                       }}
@@ -724,8 +718,22 @@ export function WorkspaceShell({
 
         {/* Main Workspace Body + Optional Contextual Right Panel */}
         <div className="flex flex-1 min-w-0">
-          <main className="min-w-0 flex-1">{children}</main>
-          {rightPanel && (
+          <main className="min-w-0 flex-1">
+            {authStatus === 'loading' ? (
+              <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-10 space-y-4 animate-pulse">
+                <div className="h-8 w-56 rounded-lg bg-surface-subtle" />
+                <div className="h-4 w-80 rounded bg-surface-subtle" />
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+                  <div className="h-28 rounded-xl bg-surface-subtle" />
+                  <div className="h-28 rounded-xl bg-surface-subtle" />
+                  <div className="h-28 rounded-xl bg-surface-subtle" />
+                </div>
+              </div>
+            ) : (
+              children
+            )}
+          </main>
+          {rightPanel && authStatus !== 'loading' && (
             <aside className="hidden xl:block w-80 shrink-0 border-l border-border bg-surface/60">
               {rightPanel}
             </aside>

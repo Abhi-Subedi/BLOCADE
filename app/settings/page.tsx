@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import {
   Bell,
   Briefcase,
@@ -20,7 +21,7 @@ import { WorkspaceShell } from '@/components/layout/workspace-shell';
 import { AvatarBadge } from '@/components/ui/avatar-badge';
 import { Modal } from '@/components/ui/modal';
 import { useWorkspaceStore } from '@/stores/workspace-store';
-import { apiFetch, type FullServerSnapshot } from '@/services/workspace-service';
+import { apiFetch } from '@/services/workspace-service';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 import { profileSettingsSchema } from '@/lib/validations';
 import { cn } from '@/lib/utils';
@@ -51,9 +52,11 @@ const NAV_ITEMS: {
 ];
 
 export default function SettingsPage() {
+  const router = useRouter();
   const user = useWorkspaceStore((state) => state.user);
   const authStatus = useWorkspaceStore((state) => state.authStatus);
-  const hydrateFromServer = useWorkspaceStore((state) => state.hydrateFromServer);
+  const capabilities = useWorkspaceStore((state) => state.capabilities);
+  const clearLocalWorkspaceData = useWorkspaceStore((state) => state.clearLocalWorkspaceData);
   const workspaceName = useWorkspaceStore((state) => state.workspaceName);
   const workspaceSlug = useWorkspaceStore((state) => state.workspaceSlug);
   const workspaceDescription = useWorkspaceStore((state) => state.workspaceDescription);
@@ -707,17 +710,19 @@ export default function SettingsPage() {
                     Export Workspace JSON
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      resetWorkspaceDemoData();
-                      pushToast('Restored default Blocera seed workspace', 'success');
-                    }}
-                    className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-medium text-on-surface hover:bg-surface-subtle"
-                  >
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    Restore Sample Seed Data
-                  </button>
+                  {capabilities.demoMode && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        resetWorkspaceDemoData();
+                        pushToast('Restored default Blocera seed workspace', 'success');
+                      }}
+                      className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-xs font-medium text-on-surface hover:bg-surface-subtle"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      Restore Sample Seed Data
+                    </button>
+                  )}
                 </div>
               </div>
             )}
@@ -900,31 +905,23 @@ export default function SettingsPage() {
               type="button"
               disabled={deleteConfirmText !== 'DELETE'}
               onClick={async () => {
+                // Purge local content immediately, regardless of whether the API call succeeds.
+                clearLocalWorkspaceData();
                 if (authStatus === 'authenticated') {
                   const supabase = getSupabaseBrowserClient();
                   if (supabase) {
                     await supabase.auth.signOut().catch(() => {});
                   }
-                  const res = await apiFetch<{
-                    ok: boolean;
-                    snapshot: FullServerSnapshot;
-                  }>('/api/auth/delete-account', {
+                  await apiFetch('/api/auth/delete-account', {
                     method: 'POST',
                     body: { confirmation: 'DELETE' },
-                  });
-                  if (res.ok && res.data?.snapshot) {
-                    hydrateFromServer(res.data.snapshot, {
-                      authenticated: false,
-                      needsFirstAccount: false,
-                      sessionToken: '',
-                    });
-                  }
-                } else {
-                  resetWorkspaceDemoData();
+                  }).catch(() => {});
+                  clearLocalWorkspaceData();
                 }
                 setDeleteConfirmText('');
                 setDeleteModalOpen(false);
                 pushToast('Account and workspace data removed');
+                router.push('/auth');
               }}
               className="rounded-lg bg-danger px-4 py-2 text-xs font-semibold text-on-danger disabled:opacity-40"
             >

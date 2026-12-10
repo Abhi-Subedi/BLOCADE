@@ -1,7 +1,7 @@
 'use client';
 
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
+import { createJSONStorage, persist, type StateStorage } from 'zustand/middleware';
 import type { JSONContent } from '@tiptap/core';
 import {
   DEFAULT_EDITOR_PREFS,
@@ -57,6 +57,7 @@ export interface WorkspaceState {
   needsFirstAccount: boolean;
   capabilities: LaunchCapabilities;
   isSyncing: boolean;
+  syncError: string | null;
 
   // User & Workspace
   user: WorkspaceUser & { emailVerified?: boolean; authProvider?: 'local' | 'supabase' };
@@ -241,6 +242,9 @@ export interface WorkspaceState {
   setDefaultPaymentMethod: (id: string) => void;
   removePaymentMethod: (id: string) => void;
   resetWorkspaceDemoData: () => void;
+
+  // Synchronously purge all locally persisted user content (logout / account deletion)
+  clearLocalWorkspaceData: () => void;
 }
 
 function slugify(text: string): string {
@@ -266,6 +270,56 @@ function extractPreviewText(content: JSONContent): string {
 
 const pageSaveTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
+const EMPTY_USER: WorkspaceState['user'] = {
+  id: '',
+  name: '',
+  username: '',
+  email: '',
+  bio: '',
+  planLabel: 'Free Workspace',
+};
+
+const EMPTY_LOCAL_KEYS = ['blocera-workspace-v1', 'blocera-workspace-v2'] as const;
+
+function removeLocalWorkspaceStorage(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const keys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const key = window.localStorage.key(i);
+      if (!key) continue;
+      if (
+        (EMPTY_LOCAL_KEYS as readonly string[]).includes(key) ||
+        key.startsWith('blocera-draft-')
+      ) {
+        keys.push(key);
+      }
+    }
+    keys.forEach((key) => window.localStorage.removeItem(key));
+  } catch {
+    // Ignore unavailable storage (private mode / quota); state reset still applies.
+  }
+}
+
+const noopStorage: StateStorage = {
+  getItem: () => null,
+  setItem: () => {},
+  removeItem: () => {},
+};
+
+function getSafeClientStorage(): StateStorage {
+  if (typeof window === 'undefined') return noopStorage;
+  try {
+    // Verify localStorage access (private mode or Node/Bun environments may throw).
+    const testKey = '__blocera_storage_check__';
+    window.localStorage.setItem(testKey, '1');
+    window.localStorage.removeItem(testKey);
+    return window.localStorage;
+  } catch {
+    return noopStorage;
+  }
+}
+
 function syncWhenAuthenticated(
   get: () => WorkspaceState,
   path: string,
@@ -274,10 +328,26 @@ function syncWhenAuthenticated(
 ): void {
   if (typeof window === 'undefined') return;
   if (get().authStatus !== 'authenticated') return;
+  useWorkspaceStore.setState({ isSyncing: true });
   void apiFetch(path, { method, body }).then((res) => {
-    if (!res.ok && res.status !== 401) {
-      get().pushToast(res.error || 'Could not sync change to server', 'warning');
+    if (res.ok) {
+      useWorkspaceStore.setState({ isSyncing: false, syncError: null });
+      return;
     }
+
+    useWorkspaceStore.setState({ isSyncing: false });
+    if (res.status === 401 || res.status === 403) {
+      // Session expired or was revoked: drop local data and send the user back to auth.
+      get().clearLocalWorkspaceData();
+      if (window.location.pathname !== '/auth' && window.location.pathname !== '/login') {
+        window.location.assign('/auth');
+      }
+      return;
+    }
+
+    const message = res.error || 'Could not sync change to server';
+    useWorkspaceStore.setState({ syncError: message });
+    get().pushToast(message, 'warning');
   });
 }
 
@@ -289,18 +359,18 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       capabilities: {
         stripeConfigured: false,
         smtpConfigured: false,
-        supabaseConfigured: true,
-        authProvider: 'supabase',
-        demoBillingMode: true,
+        supabaseConfigured: false,
+        demoMode: false,
+        demoBillingMode: false,
       },
       isSyncing: false,
+      syncError: null,
 
-      user: SEED_USER,
-      workspaceName: "Abhinandan's Workspace",
-      workspaceSlug: 'abhinandan-workspace',
-      workspaceDescription:
-        'Personal & academic knowledge workspace for structured notes, labs, and engineering docs.',
-      currentPlan: 'Pro',
+      user: EMPTY_USER,
+      workspaceName: 'Blocera Workspace',
+      workspaceSlug: 'blocera-workspace',
+      workspaceDescription: '',
+      currentPlan: 'Free',
       billingCycle: 'monthly',
 
       theme: 'light',
@@ -312,27 +382,27 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       editorPrefs: DEFAULT_EDITOR_PREFS,
       notificationPrefs: DEFAULT_NOTIFICATION_PREFS,
       integrations: {
-        googleDrive: true,
-        github: true,
+        googleDrive: false,
+        github: false,
         slack: false,
         notionImport: false,
       },
 
-      notebooks: SEED_NOTEBOOKS,
-      folders: SEED_FOLDERS,
-      pages: SEED_PAGES,
-      templates: SEED_TEMPLATES,
-      customTemplates: SEED_CUSTOM_TEMPLATES,
-      recentSearches: ['Electromagnetism', 'Kirchhoff', 'JavaScript', 'AI Research'],
-      activity: SEED_ACTIVITY,
+      notebooks: [],
+      folders: [],
+      pages: [],
+      templates: [],
+      customTemplates: [],
+      recentSearches: [],
+      activity: [],
 
-      sharedItems: SEED_SHARED_ITEMS,
-      receivedShares: SEED_RECEIVED_SHARES,
-      pendingInvitations: SEED_PENDING_INVITATIONS,
-      receivedInvitations: SEED_RECEIVED_INVITATIONS,
-      teamMembers: SEED_TEAM_MEMBERS,
-      invoices: SEED_INVOICES,
-      paymentMethods: SEED_PAYMENT_METHODS,
+      sharedItems: [],
+      receivedShares: [],
+      pendingInvitations: [],
+      receivedInvitations: [],
+      teamMembers: [],
+      invoices: [],
+      paymentMethods: [],
 
       toasts: [],
       activeHelpOpen: false,
@@ -1236,6 +1306,11 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       resetWorkspaceDemoData: () => {
         set({
           user: SEED_USER,
+          workspaceName: "Abhinandan's Workspace",
+          workspaceSlug: 'abhinandan-workspace',
+          workspaceDescription:
+            'Personal & academic knowledge workspace for structured notes, labs, and engineering docs.',
+          currentPlan: 'Pro',
           notebooks: SEED_NOTEBOOKS,
           folders: SEED_FOLDERS,
           pages: SEED_PAGES,
@@ -1254,18 +1329,45 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         });
         syncWhenAuthenticated(get, '/api/workspace', 'POST', { action: 'reset-seed' });
       },
+
+      clearLocalWorkspaceData: () => {
+        // Purge persisted content first, then reset in-memory state to safe empty defaults.
+        removeLocalWorkspaceStorage();
+        setMemorySessionToken(null);
+        set({
+          authStatus: 'guest',
+          needsFirstAccount: false,
+          isSyncing: false,
+          user: EMPTY_USER,
+          workspaceName: '',
+          workspaceSlug: '',
+          workspaceDescription: '',
+          currentPlan: 'Free',
+          billingCycle: 'monthly',
+          notebooks: [],
+          folders: [],
+          pages: [],
+          templates: [],
+          customTemplates: [],
+          recentSearches: [],
+          activity: [],
+          sharedItems: [],
+          receivedShares: [],
+          pendingInvitations: [],
+          receivedInvitations: [],
+          teamMembers: [],
+          invoices: [],
+          paymentMethods: [],
+          toasts: [],
+          activeHelpOpen: false,
+        });
+      },
     }),
     {
-      name: 'blocera-workspace-v1',
-      storage: createJSONStorage(() => localStorage),
-      // Never persist ephemeral toasts, authStatus, capabilities, or sensitive auth/password data
+      name: 'blocera-workspace-v2',
+      storage: createJSONStorage(() => getSafeClientStorage()),
+      // Persist only safe UI preferences. Account data and user content rehydrate from the server.
       partialize: (state) => ({
-        user: state.user,
-        workspaceName: state.workspaceName,
-        workspaceSlug: state.workspaceSlug,
-        workspaceDescription: state.workspaceDescription,
-        currentPlan: state.currentPlan,
-        billingCycle: state.billingCycle,
         theme: state.theme,
         density: state.density,
         sidebarLayout: state.sidebarLayout,
@@ -1274,19 +1376,17 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         editorPrefs: state.editorPrefs,
         notificationPrefs: state.notificationPrefs,
         integrations: state.integrations,
-        notebooks: state.notebooks,
-        folders: state.folders,
-        pages: state.pages,
-        templates: state.templates,
-        customTemplates: state.customTemplates,
         recentSearches: state.recentSearches,
-        sharedItems: state.sharedItems,
-        receivedShares: state.receivedShares,
-        pendingInvitations: state.pendingInvitations,
-        receivedInvitations: state.receivedInvitations,
-        teamMembers: state.teamMembers,
-        paymentMethods: state.paymentMethods,
       }),
     }
   )
 );
+
+// Purge the legacy store immediately so an old account's content never renders on this device.
+if (typeof window !== 'undefined') {
+  try {
+    window.localStorage.removeItem('blocera-workspace-v1');
+  } catch {
+    // Ignore unavailable storage.
+  }
+}

@@ -12,6 +12,7 @@ export default function EditorDocumentPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
+  const authStatus = useWorkspaceStore((state) => state.authStatus);
   const pages = useWorkspaceStore((state) => state.pages);
   const markPageOpened = useWorkspaceStore((state) => state.markPageOpened);
 
@@ -20,6 +21,18 @@ export default function EditorDocumentPage({
   useEffect(() => {
     if (page) markPageOpened(page.id);
   }, [page?.id, markPageOpened]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  if (authStatus === 'loading') {
+    return (
+      <WorkspaceShell breadcrumbs={[{ label: 'Editor' }, { label: 'Loading...' }]}>
+        <div className="mx-auto max-w-3xl px-4 py-12 space-y-4 animate-pulse">
+          <div className="h-8 w-64 rounded-lg bg-surface-subtle" />
+          <div className="h-4 w-96 rounded bg-surface-subtle" />
+          <div className="h-64 rounded-xl bg-surface-subtle" />
+        </div>
+      </WorkspaceShell>
+    );
+  }
 
   if (!page) {
     return (

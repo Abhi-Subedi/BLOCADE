@@ -6,18 +6,15 @@ import {
   CreditCard,
   Download,
   Info,
-  Plus,
   Shield,
   Trash2,
   UserPlus,
-  Users,
 } from 'lucide-react';
 import { WorkspaceShell } from '@/components/layout/workspace-shell';
 import { AvatarBadge } from '@/components/ui/avatar-badge';
 import { Modal } from '@/components/ui/modal';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { apiFetch } from '@/services/workspace-service';
-import { paymentCardSchema } from '@/lib/validations';
 import { cn } from '@/lib/utils';
 import type { InvoiceRecord, PaymentMethodRecord, TeamMember, WorkspaceRole } from '@/types/blocera';
 
@@ -31,7 +28,6 @@ type BillingTab =
   | 'workspace';
 
 export default function BillingTeamPage() {
-  const user = useWorkspaceStore((state) => state.user);
   const authStatus = useWorkspaceStore((state) => state.authStatus);
   const capabilities = useWorkspaceStore((state) => state.capabilities);
   const workspaceName = useWorkspaceStore((state) => state.workspaceName);
@@ -49,7 +45,6 @@ export default function BillingTeamPage() {
   const inviteTeamMember = useWorkspaceStore((state) => state.inviteTeamMember);
   const updateMemberRole = useWorkspaceStore((state) => state.updateMemberRole);
   const removeTeamMember = useWorkspaceStore((state) => state.removeTeamMember);
-  const addPaymentMethod = useWorkspaceStore((state) => state.addPaymentMethod);
   const setDefaultPaymentMethod = useWorkspaceStore((state) => state.setDefaultPaymentMethod);
   const removePaymentMethod = useWorkspaceStore((state) => state.removePaymentMethod);
   const updateWorkspaceSettings = useWorkspaceStore((state) => state.updateWorkspaceSettings);
@@ -66,27 +61,29 @@ export default function BillingTeamPage() {
 
   const [removeTarget, setRemoveTarget] = useState<TeamMember | null>(null);
 
-  const [addCardOpen, setAddCardOpen] = useState(false);
-  const [cardholder, setCardholder] = useState('');
-  const [cardNumber, setCardNumber] = useState('');
-  const [cardExpiry, setCardExpiry] = useState('');
-  const [cardCvc, setCardCvc] = useState('');
-  const [cardError, setCardError] = useState<string | null>(null);
-
   const [demoPlanTarget, setDemoPlanTarget] = useState<'Pro' | 'Team' | null>(null);
-  const [demoUseSavedCard, setDemoUseSavedCard] = useState(true);
-  const [demoCardholder, setDemoCardholder] = useState('');
-  const [demoCardNumber, setDemoCardNumber] = useState('');
-  const [demoCardExpiry, setDemoCardExpiry] = useState('');
-  const [demoCardCvc, setDemoCardCvc] = useState('');
   const [demoCheckoutError, setDemoCheckoutError] = useState<string | null>(null);
   const [demoSubmitting, setDemoSubmitting] = useState(false);
 
   const [wsName, setWsName] = useState(workspaceName);
   const [wsSlug, setWsSlug] = useState(workspaceSlug);
 
-  const usagePercent =
-    usagePreviewState === 'limit' ? 100 : usagePreviewState === 'approaching' ? 86 : 42;
+  const quotaMb = currentPlan === 'Team' ? 5000 : currentPlan === 'Pro' ? 500 : 50;
+  const approxUsedBytes = pages.reduce(
+    (sum, p) => sum + JSON.stringify(p.content ?? {}).length + p.title.length,
+    0
+  );
+  const realUsedMb = Math.max(0.1, Number((approxUsedBytes / (1024 * 1024)).toFixed(2)));
+  const realPercent = Math.min(100, Math.max(1, Math.round((realUsedMb / quotaMb) * 100)));
+
+  const isDemoPreview = Boolean(capabilities.demoMode);
+  const usagePercent = isDemoPreview
+    ? usagePreviewState === 'limit'
+      ? 100
+      : usagePreviewState === 'approaching'
+        ? 86
+        : 42
+    : realPercent;
 
   const filteredInvoices = invoices.filter(
     (inv) => invoiceStatusFilter === 'All' || inv.status === invoiceStatusFilter
@@ -103,49 +100,6 @@ export default function BillingTeamPage() {
     setInviteEmail('');
     setInviteError(null);
     setInviteOpen(false);
-  };
-
-  const handleAddCard = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const parsed = paymentCardSchema.safeParse({
-      cardholder,
-      cardNumber,
-      expiry: cardExpiry,
-      cvc: cardCvc,
-    });
-    if (!parsed.success) {
-      setCardError(parsed.error.issues[0]?.message ?? 'Invalid card fields');
-      return;
-    }
-
-    if (authStatus === 'authenticated') {
-      const res = await apiFetch<{ ok: boolean; paymentMethod?: PaymentMethodRecord }>(
-        '/api/billing',
-        {
-          method: 'POST',
-          body: { action: 'add-card', ...parsed.data },
-        }
-      );
-      if (!res.ok) {
-        setCardError(res.error || 'Could not save payment method.');
-        return;
-      }
-    }
-
-    const digits = parsed.data.cardNumber.replace(/\s+/g, '');
-    addPaymentMethod({
-      cardholder: parsed.data.cardholder,
-      last4: digits.slice(-4),
-      expiry: parsed.data.expiry,
-      brand: digits.startsWith('5') ? 'Mastercard' : 'Visa',
-    });
-    pushToast('Saved card reference (only last 4 digits stored)', 'success');
-    setCardholder('');
-    setCardNumber('');
-    setCardExpiry('');
-    setCardCvc('');
-    setCardError(null);
-    setAddCardOpen(false);
   };
 
   return (
@@ -175,11 +129,17 @@ export default function BillingTeamPage() {
           <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
           <p>
             <strong className="font-semibold">
-              {capabilities.stripeConfigured ? 'Stripe live checkout enabled:' : 'Demo payment process active:'}
+              {capabilities.stripeConfigured
+                ? 'Stripe live checkout enabled:'
+                : capabilities.demoBillingMode
+                  ? 'Demo payment process active:'
+                  : 'Billing managed by Stripe:'}
             </strong>{' '}
             {capabilities.stripeConfigured
               ? 'Selecting Pro or Team initiates a Stripe Checkout session and records paid invoices via webhook.'
-              : 'Upgrading to Pro or Team opens a simulated demo checkout flow and logs a persisted demo Paid invoice with no real payment gateway charge.'}
+              : capabilities.demoBillingMode
+                ? 'Upgrading to Pro or Team opens a simulated demo checkout flow and logs a persisted demo Paid invoice with no real payment gateway charge.'
+                : 'Paid plans and payment methods are managed in the Stripe customer portal. No card details are collected or stored in Blocera.'}
           </p>
         </div>
 
@@ -290,24 +250,26 @@ export default function BillingTeamPage() {
                 </button>
               </div>
 
-              <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface p-1 text-xs">
-                <span className="px-2 text-[11px] text-on-surface-muted">Usage State:</span>
-                {(['normal', 'approaching', 'limit'] as const).map((u) => (
-                  <button
-                    key={u}
-                    type="button"
-                    onClick={() => setUsagePreviewState(u)}
-                    className={cn(
-                      'rounded-md px-2 py-1 capitalize',
-                      usagePreviewState === u
-                        ? 'bg-primary-container text-on-primary-container font-semibold'
-                        : 'text-on-surface-muted'
-                    )}
-                  >
-                    {u}
-                  </button>
-                ))}
-              </div>
+              {isDemoPreview && (
+                <div className="inline-flex items-center gap-1 rounded-lg border border-border bg-surface p-1 text-xs">
+                  <span className="px-2 text-[11px] text-on-surface-muted">Usage State:</span>
+                  {(['normal', 'approaching', 'limit'] as const).map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setUsagePreviewState(u)}
+                      className={cn(
+                        'rounded-md px-2 py-1 capitalize',
+                        usagePreviewState === u
+                          ? 'bg-primary-container text-on-primary-container font-semibold'
+                          : 'text-on-surface-muted'
+                      )}
+                    >
+                      {u}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Usage Meter */}
@@ -315,7 +277,15 @@ export default function BillingTeamPage() {
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-on-surface">Workspace Storage Quota</span>
                 <span className="tabular-nums font-medium text-on-surface-muted">
-                  {usagePercent}% used ({usagePreviewState === 'limit' ? '500 / 500 MB' : usagePreviewState === 'approaching' ? '430 / 500 MB' : '210 / 500 MB'})
+                  {usagePercent}% used (
+                  {isDemoPreview
+                    ? usagePreviewState === 'limit'
+                      ? '500 / 500 MB'
+                      : usagePreviewState === 'approaching'
+                        ? '430 / 500 MB'
+                        : '210 / 500 MB'
+                    : `${realUsedMb} / ${quotaMb} MB`}
+                  )
                 </span>
               </div>
               <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-subtle">
@@ -323,19 +293,19 @@ export default function BillingTeamPage() {
                   style={{ width: `${usagePercent}%` }}
                   className={cn(
                     'h-full rounded-full transition-all',
-                    usagePreviewState === 'limit'
+                    usagePercent >= 100
                       ? 'bg-danger'
-                      : usagePreviewState === 'approaching'
+                      : usagePercent >= 80
                         ? 'bg-warning'
                         : 'bg-primary'
                   )}
                 />
               </div>
-              {usagePreviewState !== 'normal' && (
+              {usagePercent >= 80 && (
                 <p className="text-xs text-warning">
-                  {usagePreviewState === 'limit'
+                  {usagePercent >= 100
                     ? 'Storage limit reached — upgrade or archive older attachments to upload more files.'
-                    : 'Approaching plan storage limit (86% used).'}
+                    : `Approaching plan storage limit (${usagePercent}% used).`}
                 </p>
               )}
             </div>
@@ -418,8 +388,11 @@ export default function BillingTeamPage() {
                           pushToast(res.error || 'Could not open Stripe Checkout', 'warning');
                           return;
                         }
+                        if (!capabilities.demoBillingMode) {
+                          pushToast('Paid plans are not available right now.', 'warning');
+                          return;
+                        }
                         setDemoCheckoutError(null);
-                        setDemoUseSavedCard(paymentMethods.length > 0);
                         setDemoPlanTarget(tier.name);
                       }}
                       className={cn(
@@ -566,16 +539,15 @@ export default function BillingTeamPage() {
         {/* Payment Methods Tab */}
         {tab === 'payment-methods' && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-on-surface">Saved Payment Methods</h2>
-              <button
-                type="button"
-                onClick={() => setAddCardOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3.5 py-2 text-xs font-semibold text-on-primary"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Add Card
-              </button>
+            <h2 className="text-sm font-semibold text-on-surface">Saved Payment Methods</h2>
+
+            <div className="flex items-start gap-2.5 rounded-xl border border-primary/25 bg-primary-container/40 px-4 py-3 text-xs text-on-surface">
+              <CreditCard className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+              <p>
+                <strong className="font-semibold">Manage payment methods in Stripe.</strong>{' '}
+                For your security, Blocera never collects or stores raw card numbers or CVC codes.
+                Use the Stripe customer portal to add, update, or remove a card.
+              </p>
             </div>
 
             <div className="space-y-2.5">
@@ -848,63 +820,6 @@ export default function BillingTeamPage() {
         </div>
       </Modal>
 
-      {/* Add Card Modal */}
-      <Modal
-        open={addCardOpen}
-        onClose={() => setAddCardOpen(false)}
-        title="Add Payment Method (Preview)"
-        description="Inputs are validated locally; no real payment gateway is connected."
-      >
-        <form onSubmit={handleAddCard} className="space-y-3">
-          <input
-            type="text"
-            value={cardholder}
-            onChange={(e) => setCardholder(e.target.value)}
-            placeholder="Cardholder full name"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs"
-          />
-          <input
-            type="text"
-            value={cardNumber}
-            onChange={(e) => setCardNumber(e.target.value)}
-            placeholder="4242 4242 4242 4242"
-            className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs"
-          />
-          <div className="grid grid-cols-2 gap-3">
-            <input
-              type="text"
-              value={cardExpiry}
-              onChange={(e) => setCardExpiry(e.target.value)}
-              placeholder="MM/YY"
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs"
-            />
-            <input
-              type="text"
-              value={cardCvc}
-              onChange={(e) => setCardCvc(e.target.value)}
-              placeholder="CVC"
-              className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs"
-            />
-          </div>
-          {cardError && <p className="text-xs text-danger">{cardError}</p>}
-          <div className="flex justify-end gap-2 pt-2">
-            <button
-              type="button"
-              onClick={() => setAddCardOpen(false)}
-              className="rounded-lg border border-border px-3.5 py-2 text-xs font-medium"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              className="rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-on-primary"
-            >
-              Save Preview Card
-            </button>
-          </div>
-        </form>
-      </Modal>
-
       {/* Demo Payment Checkout Modal */}
       <Modal
         open={!!demoPlanTarget}
@@ -919,25 +834,9 @@ export default function BillingTeamPage() {
             onSubmit={async (e) => {
               e.preventDefault();
               setDemoCheckoutError(null);
-              const defaultCard = paymentMethods.find((pm) => pm.isDefault) ?? paymentMethods[0];
-              const useSaved = demoUseSavedCard && !!defaultCard;
-
-              if (!useSaved) {
-                const parsedCard = paymentCardSchema.safeParse({
-                  cardholder: demoCardholder,
-                  cardNumber: demoCardNumber,
-                  expiry: demoCardExpiry,
-                  cvc: demoCardCvc,
-                });
-                if (!parsedCard.success) {
-                  setDemoCheckoutError(
-                    parsedCard.error.issues[0]?.message ?? 'Enter valid demo card fields or fill the test card.'
-                  );
-                  return;
-                }
-              }
-
               setDemoSubmitting(true);
+
+              const defaultCard = paymentMethods.find((pm) => pm.isDefault) ?? paymentMethods[0];
 
               if (authStatus === 'authenticated') {
                 const res = await apiFetch<{
@@ -952,14 +851,8 @@ export default function BillingTeamPage() {
                     action: 'demo-checkout',
                     plan: demoPlanTarget,
                     billingCycle,
-                    ...(useSaved
-                      ? { paymentMethodId: defaultCard.id }
-                      : {
-                          cardholder: demoCardholder.trim(),
-                          cardNumber: demoCardNumber.trim(),
-                          expiry: demoCardExpiry.trim(),
-                          cvc: demoCardCvc.trim(),
-                        }),
+                    // Stripe/card data is never sent by the browser; optionally reference a saved method.
+                    ...(defaultCard ? { paymentMethodId: defaultCard.id } : {}),
                   },
                 });
                 setDemoSubmitting(false);
@@ -984,17 +877,6 @@ export default function BillingTeamPage() {
                     : billingCycle === 'yearly'
                       ? '$288.00'
                       : '$29.00';
-                const digits = demoCardNumber.replace(/\s+/g, '');
-                const demoPm: PaymentMethodRecord | undefined = useSaved
-                  ? undefined
-                  : {
-                      id: `pm-${Date.now()}`,
-                      brand: digits.startsWith('5') ? 'Mastercard' : 'Visa',
-                      last4: digits.slice(-4) || '4242',
-                      expiry: demoCardExpiry || '09/29',
-                      isDefault: true,
-                      cardholder: demoCardholder || user.name || 'Demo Member',
-                    };
                 const demoInv: InvoiceRecord = {
                   id: `INV-DEMO-${Date.now().toString().slice(-6)}`,
                   date: new Date().toLocaleDateString('en-US', {
@@ -1010,17 +892,12 @@ export default function BillingTeamPage() {
                   plan: demoPlanTarget,
                   billingCycle,
                   invoice: demoInv,
-                  paymentMethod: demoPm,
                 });
                 setDemoSubmitting(false);
               }
 
               pushToast(`Demo payment completed — upgraded to ${demoPlanTarget} Plan`, 'success');
               setDemoPlanTarget(null);
-              setDemoCardholder('');
-              setDemoCardNumber('');
-              setDemoCardExpiry('');
-              setDemoCardCvc('');
             }}
             className="space-y-4"
           >
@@ -1044,87 +921,23 @@ export default function BillingTeamPage() {
               </p>
             </div>
 
-            {paymentMethods.length > 0 && (
-              <div className="flex items-center gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => setDemoUseSavedCard(true)}
-                  className={cn(
-                    'flex-1 rounded-lg border px-3 py-2 font-medium text-left',
-                    demoUseSavedCard
-                      ? 'border-primary bg-primary-container text-on-primary-container'
-                      : 'border-border bg-background'
-                  )}
-                >
-                  Use saved card ({(paymentMethods.find((p) => p.isDefault) ?? paymentMethods[0]).brand} ·••• {(paymentMethods.find((p) => p.isDefault) ?? paymentMethods[0]).last4})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDemoUseSavedCard(false)}
-                  className={cn(
-                    'rounded-lg border px-3 py-2 font-medium',
-                    !demoUseSavedCard
-                      ? 'border-primary bg-primary-container text-on-primary-container'
-                      : 'border-border bg-background'
-                  )}
-                >
-                  New Demo Card
-                </button>
-              </div>
-            )}
-
-            {(!demoUseSavedCard || paymentMethods.length === 0) && (
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-medium text-on-surface-muted">
-                    Demo Card Details (only last 4 digits stored)
+            <div className="rounded-xl border border-border bg-background p-3.5 text-[11px] text-on-surface-muted">
+              {paymentMethods.length > 0 ? (
+                <p>
+                  Demo checkout will reference saved payment method{' '}
+                  <span className="font-medium text-on-surface">
+                    {(paymentMethods.find((p) => p.isDefault) ?? paymentMethods[0]).brand} ending in{' '}
+                    {(paymentMethods.find((p) => p.isDefault) ?? paymentMethods[0]).last4}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDemoCardholder(user.name || 'Demo Member');
-                      setDemoCardNumber('4242 4242 4242 4242');
-                      setDemoCardExpiry('09/29');
-                      setDemoCardCvc('424');
-                      setDemoCheckoutError(null);
-                    }}
-                    className="text-[11px] font-semibold text-primary hover:underline"
-                  >
-                    Fill Demo Test Card (4242)
-                  </button>
-                </div>
-                <input
-                  type="text"
-                  value={demoCardholder}
-                  onChange={(e) => setDemoCardholder(e.target.value)}
-                  placeholder="Cardholder full name"
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 text-xs"
-                />
-                <input
-                  type="text"
-                  value={demoCardNumber}
-                  onChange={(e) => setDemoCardNumber(e.target.value)}
-                  placeholder="4242 4242 4242 4242"
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs"
-                />
-                <div className="grid grid-cols-2 gap-3">
-                  <input
-                    type="text"
-                    value={demoCardExpiry}
-                    onChange={(e) => setDemoCardExpiry(e.target.value)}
-                    placeholder="MM/YY"
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs"
-                  />
-                  <input
-                    type="text"
-                    value={demoCardCvc}
-                    onChange={(e) => setDemoCardCvc(e.target.value)}
-                    placeholder="CVC"
-                    className="w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-xs"
-                  />
-                </div>
-              </div>
-            )}
+                  . No card number or CVC is collected or sent.
+                </p>
+              ) : (
+                <p>
+                  No saved payment method. This demo checkout records a simulated invoice only and
+                  never collects card details.
+                </p>
+              )}
+            </div>
 
             {demoCheckoutError && (
               <p role="alert" className="text-xs text-danger">

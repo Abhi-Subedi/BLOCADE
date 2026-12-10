@@ -24,6 +24,76 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createAccountSchema, resetPasswordSchema, signInSchema } from '@/lib/validations';
 import { cn } from '@/lib/utils';
 
+/**
+ * Map provider/network error text to a user-safe message. Raw Supabase/SQL details
+ * should never reach the UI.
+ */
+export function toFriendlyAuthError(message: string): string {
+  const text = (message || '').trim();
+  if (!text) return 'Something went wrong. Please try again.';
+
+  const normalized = text.toLowerCase();
+
+  if (
+    normalized.includes('invalid login credentials') ||
+    normalized.includes('invalid email or password')
+  ) {
+    return 'The email or password you entered is incorrect.';
+  }
+  if (normalized.includes('email not confirmed')) {
+    return 'Please confirm your email address before signing in.';
+  }
+  if (
+    normalized.includes('user already registered') ||
+    normalized.includes('already been registered') ||
+    normalized.includes('already exists')
+  ) {
+    return 'An account with this email already exists. Try signing in instead.';
+  }
+  if (
+    normalized.includes('rate limit') ||
+    normalized.includes('too many requests') ||
+    normalized.includes('over_email_send_rate_limit')
+  ) {
+    return 'Too many attempts. Please wait a moment and try again.';
+  }
+  if (
+    normalized.includes('network') ||
+    normalized.includes('failed to fetch') ||
+    normalized.includes('fetch failed') ||
+    normalized.includes('timeout')
+  ) {
+    return 'We could not reach the server. Check your connection and try again.';
+  }
+  if (normalized.includes('weak password') || normalized.includes('password should be')) {
+    return 'Choose a stronger password.';
+  }
+  if (normalized.includes('invalid token') || normalized.includes('expired')) {
+    return 'This link or code is invalid or has expired. Request a new one.';
+  }
+  if (normalized.includes('signups not allowed')) {
+    return 'Account creation is currently disabled. Please contact support.';
+  }
+
+  // Scrub internal/provider details while preserving intentional app messages.
+  const rawSignals = [
+    'supabase',
+    'jwt',
+    'pgrst',
+    'postgres',
+    'sql',
+    'duplicate key',
+    'status code',
+    'request failed',
+    'auth.',
+  ];
+  if (rawSignals.some((signal) => normalized.includes(signal))) {
+    return 'Something went wrong. Please try again.';
+  }
+
+  return text;
+}
+
 export type AuthScreen =
   | 'sign-in'
   | 'create-account'
@@ -104,7 +174,6 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
         authenticated: true,
         needsFirstAccount: false,
         capabilities: res.data.capabilities,
-        sessionToken: res.data.sessionToken,
       });
       return {
         ok: true as const,
@@ -182,7 +251,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
           setScreen('verify-email');
           return;
         }
-        setSignInError(error.message || 'Invalid email or password.');
+        setSignInError(toFriendlyAuthError(error.message || 'Invalid email or password.'));
         return;
       }
 
@@ -196,7 +265,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
       const exchanged = await exchangeSupabaseAccessToken(accessToken);
       setSubmitting(false);
       if (!exchanged.ok) {
-        setSignInError(exchanged.error);
+        setSignInError(toFriendlyAuthError(exchanged.error));
         return;
       }
 
@@ -212,7 +281,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
     setSubmitting(false);
 
     if (!res.ok || !res.data?.snapshot) {
-      setSignInError(res.error || 'Invalid email or password.');
+      setSignInError(toFriendlyAuthError(res.error || 'Invalid email or password.'));
       return;
     }
 
@@ -220,7 +289,6 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
       authenticated: true,
       needsFirstAccount: false,
       capabilities: res.data.capabilities,
-      sessionToken: res.data.sessionToken,
     });
     pushToast('Signed in to your Blocera workspace', 'success');
     router.push('/');
@@ -261,7 +329,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
 
       if (error) {
         setSubmitting(false);
-        setRegError(error.message || 'Could not create Supabase account.');
+        setRegError(toFriendlyAuthError(error.message || 'Could not create Supabase account.'));
         return;
       }
 
@@ -271,7 +339,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
         const exchanged = await exchangeSupabaseAccessToken(data.session.access_token);
         setSubmitting(false);
         if (!exchanged.ok) {
-          setRegError(exchanged.error);
+          setRegError(toFriendlyAuthError(exchanged.error));
           return;
         }
         setWsTitle(exchanged.snapshot.workspace.name);
@@ -298,7 +366,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
     setSubmitting(false);
 
     if (!res.ok || !res.data?.snapshot) {
-      setRegError(res.error || 'Could not create account.');
+      setRegError(toFriendlyAuthError(res.error || 'Could not create account.'));
       return;
     }
 
@@ -306,7 +374,6 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
       authenticated: true,
       needsFirstAccount: false,
       capabilities: res.data.capabilities,
-      sessionToken: res.data.sessionToken,
     });
 
     if (res.data.verificationDelivery?.previewToken) {
@@ -332,7 +399,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
       });
       setSubmitting(false);
       if (error) {
-        setForgotError(error.message || 'Unable to send reset email.');
+        setForgotError(toFriendlyAuthError(error.message || 'Unable to send reset email.'));
         return;
       }
       setForgotSent(true);
@@ -347,6 +414,10 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
       body: { email: forgotEmail },
     });
     setSubmitting(false);
+    if (!res.ok) {
+      setForgotError(toFriendlyAuthError(res.error || 'Unable to send reset email.'));
+      return;
+    }
     if (res.ok) {
       setForgotSent(true);
       if (res.data?.delivery?.previewToken) {
@@ -372,7 +443,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
       });
       setSubmitting(false);
       if (error) {
-        setResetError(error.message || 'Could not update password.');
+        setResetError(toFriendlyAuthError(error.message || 'Could not update password.'));
         return;
       }
       pushToast('Password updated via Supabase Auth. Sign in with your new password.', 'success');
@@ -402,7 +473,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
     setSubmitting(false);
 
     if (!res.ok) {
-      setResetError(res.error || 'Reset token invalid or expired.');
+      setResetError(toFriendlyAuthError(res.error || 'Reset token invalid or expired.'));
       return;
     }
 
@@ -444,7 +515,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
 
       if (error) {
         setSubmitting(false);
-        setVerifyError(error.message || 'Invalid or expired verification code.');
+        setVerifyError(toFriendlyAuthError(error.message || 'Invalid or expired verification code.'));
         return;
       }
 
@@ -452,7 +523,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
         const exchanged = await exchangeSupabaseAccessToken(data.session.access_token);
         setSubmitting(false);
         if (!exchanged.ok) {
-          setVerifyError(exchanged.error);
+          setVerifyError(toFriendlyAuthError(exchanged.error));
           return;
         }
         setWsTitle(exchanged.snapshot.workspace.name);
@@ -477,7 +548,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
     setSubmitting(false);
 
     if (!res.ok) {
-      setVerifyError(res.error || 'Invalid or expired verification code.');
+      setVerifyError(toFriendlyAuthError(res.error || 'Invalid or expired verification code.'));
       return;
     }
     pushToast('Email verified', 'success');
@@ -518,28 +589,30 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
           <BloceraLogo size="sm" />
         </div>
 
-        {/* Screen Switcher */}
-        <div className="flex items-center gap-2">
-          <label htmlFor="auth-screen-select" className="hidden sm:inline text-[11px] text-on-surface-muted">
-            Flow View:
-          </label>
-          <select
-            id="auth-screen-select"
-            value={screen}
-            onChange={(e) => setScreen(e.target.value as AuthScreen)}
-            className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-on-surface"
-          >
-            <option value="sign-in">1. Sign In</option>
-            <option value="create-account">2. Create Account</option>
-            <option value="forgot-password">3. Forgot Password</option>
-            <option value="reset-password">4. Reset Password</option>
-            <option value="verify-email">5. Email Verification</option>
-            <option value="onboarding-1">6. Onboarding — Welcome</option>
-            <option value="onboarding-2">7. Onboarding — Create Workspace</option>
-            <option value="onboarding-3">8. Onboarding — Personalize</option>
-            <option value="onboarding-4">9. Onboarding — Ready</option>
-          </select>
-        </div>
+        {/* Screen Switcher (design-review aid, never shipped to production) */}
+        {process.env.NODE_ENV !== 'production' && (
+          <div className="flex items-center gap-2">
+            <label htmlFor="auth-screen-select" className="hidden sm:inline text-[11px] text-on-surface-muted">
+              Flow View:
+            </label>
+            <select
+              id="auth-screen-select"
+              value={screen}
+              onChange={(e) => setScreen(e.target.value as AuthScreen)}
+              className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-on-surface"
+            >
+              <option value="sign-in">1. Sign In</option>
+              <option value="create-account">2. Create Account</option>
+              <option value="forgot-password">3. Forgot Password</option>
+              <option value="reset-password">4. Reset Password</option>
+              <option value="verify-email">5. Email Verification</option>
+              <option value="onboarding-1">6. Onboarding — Welcome</option>
+              <option value="onboarding-2">7. Onboarding — Create Workspace</option>
+              <option value="onboarding-3">8. Onboarding — Personalize</option>
+              <option value="onboarding-4">9. Onboarding — Ready</option>
+            </select>
+          </div>
+        )}
       </header>
 
       <div className="flex flex-1 flex-col lg:flex-row">
@@ -988,7 +1061,7 @@ export function AuthExperience({ initialScreen = 'sign-in' }: { initialScreen?: 
                             email: targetEmail,
                           });
                           if (error) {
-                            setVerifyError(error.message);
+                            setVerifyError(toFriendlyAuthError(error.message));
                             return;
                           }
                           pushToast(`Resent Supabase confirmation email to ${targetEmail}`, 'success');
