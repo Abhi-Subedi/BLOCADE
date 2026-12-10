@@ -1,16 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { hashPassword, requireAuth, verifyPassword } from '@/lib/server/auth';
+import { passwordSchema } from '@/lib/validations';
+import { getAuthProvider } from '@/lib/server/env';
 
 const changePwdSchema = z.object({
-  currentPassword: z.string().min(6, 'Current password is required.'),
-  newPassword: z
-    .string()
-    .min(8, 'New password must be at least 8 characters.')
-    .regex(/[0-9]/, 'Include at least one number.'),
+  currentPassword: z.string().min(1, 'Current password is required.'),
+  newPassword: passwordSchema,
 });
 
 export async function POST(req: NextRequest) {
+  // SEC-002: local password auth is only available in local mode.
+  if (getAuthProvider() !== 'local') {
+    return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+  }
+
   const auth = requireAuth(req);
   if (!auth.ok) return auth.response;
 

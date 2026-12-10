@@ -3,13 +3,23 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { hashToken, isCsrfValid } from '@/lib/server/auth';
 import { getDb } from '@/lib/server/db';
-import { dispatchTransactionalEmail } from '@/lib/server/mailer';
+import { dispatchTransactionalEmail, type EmailDispatchResult } from '@/lib/server/mailer';
+import { getAuthProvider } from '@/lib/server/env';
+import { enforceRateLimit } from '@/lib/server/rate-limit';
 
 const forgotSchema = z.object({
   email: z.string().trim().email('Please enter a valid email address.'),
 });
 
+const GENERIC_MESSAGE =
+  'If an account matches that email, password reset instructions have been issued.';
+
 export async function POST(req: NextRequest) {
+  // SEC-002: local reset flows are only available in local mode.
+  if (getAuthProvider() !== 'local') {
+    return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+  }
+
   if (!isCsrfValid(req)) {
     return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
@@ -30,15 +40,34 @@ export async function POST(req: NextRequest) {
   }
 
   const email = parsed.data.email.trim().toLowerCase();
-  const db = getDb();
-  const userRow = db.prepare('SELECT id, email FROM users WHERE email = ?').get(email);
 
-  let delivery: { delivered: boolean; mode: 'smtp' | 'preview'; previewToken?: string } = {
+  const rate = enforceRateLimit(req, {
+    key: `auth:forgot:${email}`,
+    limit: 5,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rate.ok) {
+    return NextResponse.json(
+      { error: 'Too many password reset requests. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfter) } }
+    );
+  }
+
+  const db = getDb();
+  const userRow = db
+    .prepare('SELECT id, email, auth_provider FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1')
+    .get(email);
+
+  let delivery: EmailDispatchResult = {
     delivered: false,
     mode: 'preview',
   };
 
-  if (userRow) {
+  // SEC-001 / SEC-010: never issue local reset tokens for Supabase identities.
+  const isSupabaseIdentity =
+    userRow != null && String(userRow.auth_provider || 'local') === 'supabase';
+
+  if (userRow && !isSupabaseIdentity) {
     const rawToken = crypto.randomBytes(24).toString('hex');
     db.prepare(
       'INSERT INTO auth_tokens (id, user_id, token_hash, kind, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)'
@@ -59,10 +88,14 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Always return generic acceptance message to prevent user enumeration when SMTP is enabled
-  return NextResponse.json({
-    ok: true,
-    message: 'If an account matches that email, password reset instructions have been issued.',
-    delivery: delivery.mode === 'preview' ? delivery : { delivered: true, mode: 'smtp' },
-  });
+  // SEC-001: preview tokens are only exposed in non-production when explicitly
+  // enabled; otherwise the response is identical for existing/missing emails.
+  const previewEnabled =
+    process.env.NODE_ENV !== 'production' && process.env.ALLOW_DEV_TOKEN_PREVIEW === '1';
+
+  if (previewEnabled) {
+    return NextResponse.json({ ok: true, message: GENERIC_MESSAGE, delivery });
+  }
+
+  return NextResponse.json({ ok: true, message: GENERIC_MESSAGE });
 }

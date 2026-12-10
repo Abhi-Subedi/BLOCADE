@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getAuthContext } from '@/lib/server/auth';
 import {
   getDb,
-  getPublicStarterSnapshot,
+  getGuestFallbackSnapshot,
   getUserCount,
   getWorkspaceSnapshot,
 } from '@/lib/server/db';
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
       authenticated: false,
       needsFirstAccount,
       capabilities,
-      snapshot: getPublicStarterSnapshot(),
+      snapshot: getGuestFallbackSnapshot(),
     });
   }
 
@@ -30,7 +30,7 @@ export async function GET(req: NextRequest) {
         authenticated: false,
         needsFirstAccount,
         capabilities,
-        snapshot: getPublicStarterSnapshot(),
+        snapshot: getGuestFallbackSnapshot(),
       },
       { status: 200 }
     );

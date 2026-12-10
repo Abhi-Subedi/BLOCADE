@@ -4,7 +4,7 @@ import {
   getAuthContext,
   isCsrfValid,
 } from '@/lib/server/auth';
-import { getPublicStarterSnapshot } from '@/lib/server/db';
+import { getGuestFallbackSnapshot } from '@/lib/server/db';
 
 export async function POST(req: NextRequest) {
   if (!isCsrfValid(req)) {
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 
   const res = NextResponse.json({
     authenticated: false,
-    snapshot: getPublicStarterSnapshot(),
+    snapshot: getGuestFallbackSnapshot(),
   });
   res.headers.append('Set-Cookie', buildClearSessionCookieHeader());
   return res;

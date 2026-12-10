@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { getAuthContext, hashToken, isCsrfValid, requireAuth } from '@/lib/server/auth';
 import { getDb } from '@/lib/server/db';
 import { dispatchTransactionalEmail } from '@/lib/server/mailer';
+import { getAuthProvider } from '@/lib/server/env';
+import { enforceRateLimit } from '@/lib/server/rate-limit';
 
 const verifySchema = z.object({
   action: z.enum(['verify', 'resend']).default('verify'),
@@ -11,6 +13,23 @@ const verifySchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  // SEC-002: local verification flows are only available in local mode.
+  if (getAuthProvider() !== 'local') {
+    return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+  }
+
+  const rate = enforceRateLimit(req, {
+    key: 'auth:verify-email',
+    limit: 10,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rate.ok) {
+    return NextResponse.json(
+      { error: 'Too many verification attempts. Please try again later.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfter) } }
+    );
+  }
+
   if (!isCsrfValid(req)) {
     return NextResponse.json({ error: 'Invalid request origin.' }, { status: 403 });
   }
