@@ -3,15 +3,32 @@
 import { createClient, type SupabaseClient, type SupportedStorage } from '@supabase/supabase-js';
 import { getSupabasePublicConfig, isSupabaseConfigured } from '@/lib/supabase/config';
 
-// In-memory storage adapter keeps Supabase JWTs out of localStorage and sessionStorage
-const inMemoryAuthMap = new Map<string, string>();
-const memoryAuthStorage: SupportedStorage = {
-  getItem: (key) => inMemoryAuthMap.get(key) ?? null,
+// Tab-scoped storage: the Supabase session survives a page reload in the same tab
+// but is never written to localStorage (no cross-tab / cross-account leakage).
+const sessionStorageAuth: SupportedStorage = {
+  getItem: (key) => {
+    if (typeof window === 'undefined') return null;
+    try {
+      return window.sessionStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
   setItem: (key, value) => {
-    inMemoryAuthMap.set(key, value);
+    if (typeof window === 'undefined') return;
+    try {
+      window.sessionStorage.setItem(key, value);
+    } catch {
+      // Storage may be unavailable (private mode / quota); session stays in memory for this page.
+    }
   },
   removeItem: (key) => {
-    inMemoryAuthMap.delete(key);
+    if (typeof window === 'undefined') return;
+    try {
+      window.sessionStorage.removeItem(key);
+    } catch {
+      // Ignore storage access failures.
+    }
   },
 };
 
@@ -25,8 +42,8 @@ export function getSupabaseBrowserClient(): SupabaseClient | null {
     const { url, publishableKey } = getSupabasePublicConfig();
     browserClient = createClient(url, publishableKey, {
       auth: {
-        storage: memoryAuthStorage,
-        flowType: 'implicit',
+        storage: sessionStorageAuth,
+        flowType: 'pkce',
         detectSessionInUrl: true,
         persistSession: true,
         autoRefreshToken: true,

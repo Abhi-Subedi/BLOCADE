@@ -74,6 +74,7 @@ export interface LaunchCapabilities {
   smtpConfigured: boolean;
   supabaseConfigured?: boolean;
   authProvider?: 'supabase' | 'local';
+  demoMode?: boolean;
   demoBillingMode?: boolean;
   appUrl?: string;
 }

@@ -8,10 +8,12 @@ import { useWorkspaceStore } from '@/stores/workspace-store';
 export function WorkspaceHydrator() {
   const hydrateFromServer = useWorkspaceStore((state) => state.hydrateFromServer);
   const setAuthMeta = useWorkspaceStore((state) => state.setAuthMeta);
+  const clearLocalWorkspaceData = useWorkspaceStore((state) => state.clearLocalWorkspaceData);
   const syncedTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     let active = true;
+    let subscription: { unsubscribe: () => void } | null = null;
 
     const exchangeSupabaseSession = async (accessToken: string) => {
       if (!accessToken || syncedTokenRef.current === accessToken) return;
@@ -28,19 +30,23 @@ export function WorkspaceHydrator() {
           authenticated: true,
           needsFirstAccount: false,
           capabilities: exchanged.data.capabilities,
-          sessionToken: exchanged.data.sessionToken,
         });
+      } else {
+        // Allow a later SIGNED_IN to retry if this exchange failed.
+        syncedTokenRef.current = null;
       }
     };
 
-    void apiWorkspaceService.loadSession().then((session) => {
+    const bootstrap = async () => {
+      // Cookie/session check first: only exchange a Supabase token when the server says we are a guest.
+      const session = await apiWorkspaceService.loadSession();
       if (!active) return;
+
+      const serverAuthenticated = Boolean(session?.authenticated && session.snapshot);
+
       if (!session) {
         setAuthMeta({ authStatus: 'guest' });
-        return;
-      }
-
-      if (session.authenticated && session.snapshot) {
+      } else if (serverAuthenticated && session.snapshot) {
         hydrateFromServer(session.snapshot, {
           authenticated: true,
           needsFirstAccount: session.needsFirstAccount,
@@ -53,41 +59,44 @@ export function WorkspaceHydrator() {
           capabilities: session.capabilities,
         });
       }
-    });
 
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      return () => {
-        active = false;
-      };
-    }
+      const supabase = getSupabaseBrowserClient();
+      if (!supabase) return;
 
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!active) return;
-      if (data.session?.access_token) {
-        void exchangeSupabaseSession(data.session.access_token);
+      // A fresh page load with a live Supabase token may need a server session, but only if
+      // the cookie session check above did not already authenticate us.
+      if (!serverAuthenticated) {
+        const { data } = await supabase.auth.getSession();
+        if (!active) return;
+        if (data.session?.access_token) {
+          await exchangeSupabaseSession(data.session.access_token);
+        }
       }
-    });
 
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      if (
-        (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') &&
-        session?.access_token
-      ) {
-        void exchangeSupabaseSession(session.access_token);
-      } else if (event === 'SIGNED_OUT') {
-        syncedTokenRef.current = null;
-      }
-    });
+
+      const {
+        data: { subscription: authSubscription },
+      } = supabase.auth.onAuthStateChange((event, authSession) => {
+        if (!active) return;
+        if (event === 'SIGNED_IN' && authSession?.access_token) {
+          // Exchange once per sign-in. Token refreshes and INITIAL_SESSION do not create sessions.
+          void exchangeSupabaseSession(authSession.access_token);
+        } else if (event === 'SIGNED_OUT') {
+          syncedTokenRef.current = null;
+          clearLocalWorkspaceData();
+        }
+      });
+      subscription = authSubscription;
+    };
+
+    void bootstrap();
 
     return () => {
       active = false;
-      subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
-  }, [hydrateFromServer, setAuthMeta]);
+  }, [clearLocalWorkspaceData, hydrateFromServer, setAuthMeta]);
 
   return null;
 }
