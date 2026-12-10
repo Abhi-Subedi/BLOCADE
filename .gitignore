@@ -3,11 +3,13 @@ node_modules/
 .next-dev/
 coverage/
 .data/
+backups/
 *.sqlite
 *.sqlite-wal
 *.sqlite-shm
+tsconfig.tsbuildinfo
+*.tsbuildinfo
 .DS_Store
 *.log
 .env*
 !.env.example
-
