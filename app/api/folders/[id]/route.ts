@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/server/auth';
+import { withTransaction } from '@/lib/server/db';
 
 const patchFolderSchema = z.object({
   name: z.string().trim().min(2).max(60).optional(),
@@ -36,34 +37,35 @@ export async function PATCH(
     return NextResponse.json({ error: 'Folder not found.' }, { status: 404 });
   }
 
-  if (parsed.data.name) {
-    db.prepare('UPDATE folders SET name = ?, last_edited = ? WHERE id = ? AND workspace_id = ?').run(
-      parsed.data.name,
-      'Just now',
-      id,
-      workspaceId
-    );
-    db.prepare('UPDATE pages SET folder_name = ? WHERE folder_id = ? AND workspace_id = ?').run(
-      parsed.data.name,
-      id,
-      workspaceId
-    );
-  }
-
-  if (parsed.data.targetNotebookId) {
-    const nb = db
-      .prepare('SELECT id, name FROM notebooks WHERE id = ? AND workspace_id = ?')
-      .get(parsed.data.targetNotebookId, workspaceId);
-    if (!nb) {
-      return NextResponse.json({ error: 'Target notebook not found.' }, { status: 404 });
+  withTransaction(db, () => {
+    if (parsed.data.name) {
+      db.prepare('UPDATE folders SET name = ?, last_edited = ? WHERE id = ? AND workspace_id = ?').run(
+        parsed.data.name,
+        'Just now',
+        id,
+        workspaceId
+      );
+      db.prepare('UPDATE pages SET folder_name = ? WHERE folder_id = ? AND workspace_id = ?').run(
+        parsed.data.name,
+        id,
+        workspaceId
+      );
     }
-    db.prepare(
-      'UPDATE folders SET notebook_id = ?, last_edited = ? WHERE id = ? AND workspace_id = ?'
-    ).run(String(nb.id), 'Just now', id, workspaceId);
-    db.prepare(
-      'UPDATE pages SET notebook_id = ?, notebook_name = ? WHERE folder_id = ? AND workspace_id = ?'
-    ).run(String(nb.id), String(nb.name), id, workspaceId);
-  }
+
+    if (parsed.data.targetNotebookId) {
+      const nb = db
+        .prepare('SELECT id, name FROM notebooks WHERE id = ? AND workspace_id = ?')
+        .get(parsed.data.targetNotebookId, workspaceId);
+      if (nb) {
+        db.prepare(
+          'UPDATE folders SET notebook_id = ?, last_edited = ? WHERE id = ? AND workspace_id = ?'
+        ).run(String(nb.id), 'Just now', id, workspaceId);
+        db.prepare(
+          'UPDATE pages SET notebook_id = ?, notebook_name = ? WHERE folder_id = ? AND workspace_id = ?'
+        ).run(String(nb.id), String(nb.name), id, workspaceId);
+      }
+    }
+  });
 
   return NextResponse.json({ ok: true });
 }
@@ -78,15 +80,19 @@ export async function DELETE(
   const { id } = await context.params;
   const { db, workspaceId } = auth.ctx;
 
-  db.prepare(
-    'UPDATE pages SET folder_id = NULL, folder_name = ? WHERE folder_id = ? AND workspace_id = ?'
-  ).run('General', id, workspaceId);
+  const deleted = withTransaction(db, () => {
+    db.prepare(
+      'UPDATE pages SET folder_id = NULL, folder_name = ? WHERE folder_id = ? AND workspace_id = ?'
+    ).run('General', id, workspaceId);
 
-  const result = db
-    .prepare('DELETE FROM folders WHERE id = ? AND workspace_id = ?')
-    .run(id, workspaceId);
+    const result = db
+      .prepare('DELETE FROM folders WHERE id = ? AND workspace_id = ?')
+      .run(id, workspaceId);
 
-  if (Number(result.changes) === 0) {
+    return Number(result.changes) > 0;
+  });
+
+  if (!deleted) {
     return NextResponse.json({ error: 'Folder not found.' }, { status: 404 });
   }
 

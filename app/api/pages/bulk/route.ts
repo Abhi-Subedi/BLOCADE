@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/server/auth';
+import { parseJson, withTransaction } from '@/lib/server/db';
 
 const bulkSchema = z.object({
   action: z.enum(['delete', 'favorite', 'add-tag']),
@@ -29,32 +30,38 @@ export async function POST(req: NextRequest) {
   const { action, ids, favorite, tag } = parsed.data;
 
   if (action === 'delete') {
-    const del = db.prepare('DELETE FROM pages WHERE id = ? AND workspace_id = ?');
-    for (const id of ids) {
-      del.run(id, workspaceId);
-    }
+    withTransaction(db, () => {
+      const del = db.prepare('DELETE FROM pages WHERE id = ? AND workspace_id = ?');
+      for (const id of ids) {
+        del.run(id, workspaceId);
+      }
+    });
     return NextResponse.json({ ok: true });
   }
 
   if (action === 'favorite') {
-    const upd = db.prepare('UPDATE pages SET favorite = ? WHERE id = ? AND workspace_id = ?');
-    for (const id of ids) {
-      upd.run(favorite ? 1 : 0, id, workspaceId);
-    }
+    withTransaction(db, () => {
+      const upd = db.prepare('UPDATE pages SET favorite = ? WHERE id = ? AND workspace_id = ?');
+      for (const id of ids) {
+        upd.run(favorite ? 1 : 0, id, workspaceId);
+      }
+    });
     return NextResponse.json({ ok: true });
   }
 
   if (action === 'add-tag' && tag) {
-    const sel = db.prepare('SELECT tags_json FROM pages WHERE id = ? AND workspace_id = ?');
-    const upd = db.prepare('UPDATE pages SET tags_json = ? WHERE id = ? AND workspace_id = ?');
-    for (const id of ids) {
-      const row = sel.get(id, workspaceId);
-      if (!row) continue;
-      const tags = JSON.parse(String(row.tags_json)) as string[];
-      if (!tags.includes(tag)) {
-        upd.run(JSON.stringify([...tags, tag]), id, workspaceId);
+    withTransaction(db, () => {
+      const sel = db.prepare('SELECT tags_json FROM pages WHERE id = ? AND workspace_id = ?');
+      const upd = db.prepare('UPDATE pages SET tags_json = ? WHERE id = ? AND workspace_id = ?');
+      for (const id of ids) {
+        const row = sel.get(id, workspaceId);
+        if (!row) continue;
+        const tags = parseJson<string[]>(row.tags_json, []);
+        if (!tags.includes(tag)) {
+          upd.run(JSON.stringify([...tags, tag]), id, workspaceId);
+        }
       }
-    }
+    });
     return NextResponse.json({ ok: true });
   }
 

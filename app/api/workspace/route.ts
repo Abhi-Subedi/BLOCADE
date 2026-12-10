@@ -4,10 +4,13 @@ import { getAuthContext, requireAuth } from '@/lib/server/auth';
 import {
   clearWorkspaceData,
   getDb,
-  getPublicStarterSnapshot,
+  getGuestFallbackSnapshot,
   getWorkspaceSnapshot,
+  parseJson,
   seedWorkspaceData,
+  withTransaction,
 } from '@/lib/server/db';
+import { isDemoMode } from '@/lib/server/env';
 import { profileSettingsSchema } from '@/lib/validations';
 
 const workspacePatchSchema = z.object({
@@ -51,14 +54,14 @@ export async function GET(req: NextRequest) {
   if (!ctx) {
     return NextResponse.json({
       authenticated: false,
-      snapshot: getPublicStarterSnapshot(),
+      snapshot: getGuestFallbackSnapshot(),
     });
   }
 
   const snapshot = getWorkspaceSnapshot(db, ctx.workspaceId, ctx.userRow);
   return NextResponse.json({
     authenticated: true,
-    snapshot: snapshot ?? getPublicStarterSnapshot(),
+    snapshot: snapshot ?? getGuestFallbackSnapshot(),
   });
 }
 
@@ -83,64 +86,76 @@ export async function PATCH(req: NextRequest) {
 
   const { db, userId, workspaceId, userRow } = auth.ctx;
   const data = parsed.data;
+  const isSupabaseUser = String(userRow.auth_provider || 'local') === 'supabase';
 
   if (data.profile) {
     const nextEmail = data.profile.email?.trim().toLowerCase();
-    if (nextEmail && nextEmail !== String(userRow.email)) {
+    if (nextEmail && nextEmail !== String(userRow.email).toLowerCase()) {
+      if (isSupabaseUser) {
+        return NextResponse.json(
+          { error: 'Email changes for Supabase accounts must be completed through Supabase Auth.' },
+          { status: 400 }
+        );
+      }
       const clash = db
-        .prepare('SELECT id FROM users WHERE email = ? AND id != ?')
+        .prepare('SELECT id FROM users WHERE LOWER(email) = LOWER(?) AND id != ?')
         .get(nextEmail, userId);
       if (clash) {
         return NextResponse.json({ error: 'That email address is already in use.' }, { status: 409 });
       }
     }
-
-    db.prepare(
-      'UPDATE users SET name = COALESCE(?, name), username = COALESCE(?, username), email = COALESCE(?, email), bio = COALESCE(?, bio) WHERE id = ?'
-    ).run(
-      data.profile.name ?? null,
-      data.profile.username ?? null,
-      nextEmail ?? null,
-      data.profile.bio ?? null,
-      userId
-    );
   }
 
   const ws = db.prepare('SELECT * FROM workspaces WHERE id = ?').get(workspaceId)!;
-  const currentEditorPrefs = JSON.parse(String(ws.editor_prefs_json)) as Record<string, unknown>;
-  const currentNotifPrefs = JSON.parse(String(ws.notification_prefs_json)) as Record<string, unknown>;
-  const currentIntegrations = JSON.parse(String(ws.integrations_json)) as Record<string, unknown>;
+  const currentEditorPrefs = parseJson<Record<string, unknown>>(ws.editor_prefs_json, {});
+  const currentNotifPrefs = parseJson<Record<string, unknown>>(ws.notification_prefs_json, {});
+  const currentIntegrations = parseJson<Record<string, unknown>>(ws.integrations_json, {});
 
-  db.prepare(`
-    UPDATE workspaces SET
-      name = COALESCE(?, name),
-      slug = COALESCE(?, slug),
-      description = COALESCE(?, description),
-      theme = COALESCE(?, theme),
-      density = COALESCE(?, density),
-      sidebar_layout = COALESCE(?, sidebar_layout),
-      accent_label = COALESCE(?, accent_label),
-      editor_prefs_json = ?,
-      notification_prefs_json = ?,
-      integrations_json = ?,
-      recent_searches_json = COALESCE(?, recent_searches_json),
-      updated_at = ?
-    WHERE id = ?
-  `).run(
-    data.workspaceName ?? null,
-    data.workspaceSlug ?? null,
-    data.workspaceDescription ?? null,
-    data.theme ?? null,
-    data.density ?? null,
-    data.sidebarLayout ?? null,
-    data.accentLabel ?? null,
-    JSON.stringify(data.editorPrefs ? { ...currentEditorPrefs, ...data.editorPrefs } : currentEditorPrefs),
-    JSON.stringify(data.notificationPrefs ? { ...currentNotifPrefs, ...data.notificationPrefs } : currentNotifPrefs),
-    JSON.stringify(data.integrations ? { ...currentIntegrations, ...data.integrations } : currentIntegrations),
-    data.recentSearches ? JSON.stringify(data.recentSearches) : null,
-    new Date().toISOString(),
-    workspaceId
-  );
+  withTransaction(db, () => {
+    if (data.profile) {
+      const nextEmail = data.profile.email?.trim().toLowerCase();
+      db.prepare(
+        'UPDATE users SET name = COALESCE(?, name), username = COALESCE(?, username), email = COALESCE(?, email), bio = COALESCE(?, bio) WHERE id = ?'
+      ).run(
+        data.profile.name ?? null,
+        data.profile.username ?? null,
+        isSupabaseUser ? null : (nextEmail ?? null),
+        data.profile.bio ?? null,
+        userId
+      );
+    }
+
+    db.prepare(`
+      UPDATE workspaces SET
+        name = COALESCE(?, name),
+        slug = COALESCE(?, slug),
+        description = COALESCE(?, description),
+        theme = COALESCE(?, theme),
+        density = COALESCE(?, density),
+        sidebar_layout = COALESCE(?, sidebar_layout),
+        accent_label = COALESCE(?, accent_label),
+        editor_prefs_json = ?,
+        notification_prefs_json = ?,
+        integrations_json = ?,
+        recent_searches_json = COALESCE(?, recent_searches_json),
+        updated_at = ?
+      WHERE id = ?
+    `).run(
+      data.workspaceName ?? null,
+      data.workspaceSlug ?? null,
+      data.workspaceDescription ?? null,
+      data.theme ?? null,
+      data.density ?? null,
+      data.sidebarLayout ?? null,
+      data.accentLabel ?? null,
+      JSON.stringify(data.editorPrefs ? { ...currentEditorPrefs, ...data.editorPrefs } : currentEditorPrefs),
+      JSON.stringify(data.notificationPrefs ? { ...currentNotifPrefs, ...data.notificationPrefs } : currentNotifPrefs),
+      JSON.stringify(data.integrations ? { ...currentIntegrations, ...data.integrations } : currentIntegrations),
+      data.recentSearches ? JSON.stringify(data.recentSearches) : null,
+      new Date().toISOString(),
+      workspaceId
+    );
+  });
 
   const updatedUser = db.prepare('SELECT * FROM users WHERE id = ?').get(userId)!;
   const snapshot = getWorkspaceSnapshot(db, workspaceId, updatedUser);
@@ -148,6 +163,10 @@ export async function PATCH(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  if (!isDemoMode()) {
+    return NextResponse.json({ error: 'Not found.' }, { status: 404 });
+  }
+
   const auth = requireAuth(req);
   if (!auth.ok) return auth.response;
 
@@ -163,8 +182,10 @@ export async function POST(req: NextRequest) {
   }
 
   const { db, workspaceId, userRow } = auth.ctx;
-  clearWorkspaceData(db, workspaceId);
-  seedWorkspaceData(db, workspaceId, String(userRow.name), String(userRow.email));
+  withTransaction(db, () => {
+    clearWorkspaceData(db, workspaceId);
+    seedWorkspaceData(db, workspaceId, String(userRow.name), String(userRow.email), { demo: true });
+  });
 
   const snapshot = getWorkspaceSnapshot(db, workspaceId, userRow);
   return NextResponse.json({ ok: true, snapshot });

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { inviteCollaboratorSchema } from '@/lib/validations';
 import { requireAuth } from '@/lib/server/auth';
+import { withTransaction } from '@/lib/server/db';
 import { dispatchTransactionalEmail } from '@/lib/server/mailer';
 
 const sharingPostSchema = z.discriminatedUnion('action', [
@@ -60,34 +61,38 @@ export async function POST(req: NextRequest) {
     const invId = `inv-${crypto.randomUUID().slice(0, 10)}`;
     const shareId = `sh-${crypto.randomUUID().slice(0, 10)}`;
     const shareToken = crypto.randomBytes(16).toString('hex');
+    const expiresAt = Date.now() + 1000 * 60 * 60 * 24 * 30; // 30-day default link expiry
 
-    db.prepare(
-      'INSERT INTO invitations (id, workspace_id, direction, email, target, invited_by, permission, sent_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run(
-      invId,
-      workspaceId,
-      'sent',
-      check.data.email,
-      check.data.target,
-      String(userRow.name),
-      check.data.permission,
-      'Just now'
-    );
+    withTransaction(db, () => {
+      db.prepare(
+        'INSERT INTO invitations (id, workspace_id, direction, email, target, invited_by, permission, sent_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      ).run(
+        invId,
+        workspaceId,
+        'sent',
+        check.data.email,
+        check.data.target,
+        String(userRow.name),
+        check.data.permission,
+        'Just now'
+      );
 
-    db.prepare(
-      'INSERT INTO shared_items (id, workspace_id, title, kind, shared_with, permission, shared_date, last_activity, link_access, share_token) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run(
-      shareId,
-      workspaceId,
-      check.data.target,
-      'page',
-      check.data.email,
-      check.data.permission,
-      'Today',
-      'Invited just now',
-      'restricted',
-      shareToken
-    );
+      db.prepare(
+        'INSERT INTO shared_items (id, workspace_id, title, kind, shared_with, permission, shared_date, last_activity, link_access, share_token, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      ).run(
+        shareId,
+        workspaceId,
+        check.data.target,
+        'page',
+        check.data.email,
+        check.data.permission,
+        'Today',
+        'Invited just now',
+        'restricted',
+        shareToken,
+        expiresAt
+      );
+    });
 
     await dispatchTransactionalEmail({
       to: check.data.email,
@@ -124,22 +129,24 @@ export async function POST(req: NextRequest) {
     const firstPage = db
       .prepare('SELECT id FROM pages WHERE workspace_id = ? LIMIT 1')
       .get(workspaceId);
-    db.prepare('DELETE FROM invitations WHERE id = ? AND workspace_id = ?').run(
-      data.id,
-      workspaceId
-    );
-    db.prepare(
-      'INSERT INTO received_shares (id, workspace_id, page_id, title, owner_name, permission, shared_date, last_edited) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run(
-      `rsh-${crypto.randomUUID().slice(0, 10)}`,
-      workspaceId,
-      firstPage ? String(firstPage.id) : 'p1',
-      String(inv.target),
-      String(inv.invited_by),
-      String(inv.permission),
-      'Today',
-      'Just now'
-    );
+    withTransaction(db, () => {
+      db.prepare('DELETE FROM invitations WHERE id = ? AND workspace_id = ?').run(
+        data.id,
+        workspaceId
+      );
+      db.prepare(
+        'INSERT INTO received_shares (id, workspace_id, page_id, title, owner_name, permission, shared_date, last_edited) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      ).run(
+        `rsh-${crypto.randomUUID().slice(0, 10)}`,
+        workspaceId,
+        firstPage ? String(firstPage.id) : 'p1',
+        String(inv.target),
+        String(inv.invited_by),
+        String(inv.permission),
+        'Today',
+        'Just now'
+      );
+    });
     return NextResponse.json({ ok: true });
   }
 

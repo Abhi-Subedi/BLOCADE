@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/server/auth';
+import { withTransaction } from '@/lib/server/db';
 
 const patchNotebookSchema = z.object({
   name: z.string().trim().min(2, 'Notebook name must be at least 2 characters').max(60),
@@ -30,19 +31,26 @@ export async function PATCH(
   }
 
   const { db, workspaceId } = auth.ctx;
-  const result = db
-    .prepare('UPDATE notebooks SET name = ?, last_activity = ? WHERE id = ? AND workspace_id = ?')
-    .run(parsed.data.name, 'Just now', id, workspaceId);
+  const updated = withTransaction(db, () => {
+    const result = db
+      .prepare('UPDATE notebooks SET name = ?, last_activity = ? WHERE id = ? AND workspace_id = ?')
+      .run(parsed.data.name, 'Just now', id, workspaceId);
 
-  if (Number(result.changes) === 0) {
+    if (Number(result.changes) === 0) {
+      return false;
+    }
+
+    db.prepare('UPDATE pages SET notebook_name = ? WHERE notebook_id = ? AND workspace_id = ?').run(
+      parsed.data.name,
+      id,
+      workspaceId
+    );
+    return true;
+  });
+
+  if (!updated) {
     return NextResponse.json({ error: 'Notebook not found.' }, { status: 404 });
   }
-
-  db.prepare('UPDATE pages SET notebook_name = ? WHERE notebook_id = ? AND workspace_id = ?').run(
-    parsed.data.name,
-    id,
-    workspaceId
-  );
 
   return NextResponse.json({ ok: true });
 }

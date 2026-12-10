@@ -3,7 +3,11 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { JSONContent } from '@tiptap/core';
 import { z } from 'zod';
 import { requireAuth } from '@/lib/server/auth';
-import { extractPreviewText, sanitizeTipTapContent } from '@/lib/server/db';
+import { extractPreviewText, parseJson, sanitizeTipTapContent } from '@/lib/server/db';
+import { readJsonBodyWithLimit } from '@/lib/server/request';
+import type { PageDocument } from '@/types/blocera';
+
+const FALLBACK_DOC: JSONContent = { type: 'doc', content: [] };
 
 const patchPageSchema = z.object({
   title: z.string().trim().min(1).max(160).optional(),
@@ -20,6 +24,49 @@ const patchPageSchema = z.object({
   content: z.record(z.string(), z.unknown()).optional(),
 });
 
+export async function GET(
+  req: NextRequest,
+  context: { params: Promise<{ id: string }> }
+) {
+  const auth = requireAuth(req);
+  if (!auth.ok) return auth.response;
+
+  const { id } = await context.params;
+  const { db, workspaceId } = auth.ctx;
+  const row = db
+    .prepare('SELECT * FROM pages WHERE id = ? AND workspace_id = ?')
+    .get(id, workspaceId);
+
+  if (!row) {
+    return NextResponse.json({ error: 'Page not found.' }, { status: 404 });
+  }
+
+  return NextResponse.json({
+    page: {
+      id: String(row.id),
+      title: String(row.title),
+      subtitle: String(row.subtitle),
+      preview: String(row.preview),
+      notebookId: String(row.notebook_id),
+      notebookName: String(row.notebook_name),
+      folderId: row.folder_id ? String(row.folder_id) : null,
+      folderName: String(row.folder_name),
+      tags: parseJson<string[]>(row.tags_json, []),
+      pageType: String(row.page_type) as PageDocument['pageType'],
+      favorite: Number(row.favorite) === 1,
+      editedLabel: String(row.edited_label),
+      editedOrder: Number(row.edited_order),
+      createdAt: String(row.created_at),
+      createdOrder: Number(row.created_order),
+      lastOpenedLabel: String(row.last_opened_label),
+      recentGroup: String(row.recent_group) as PageDocument['recentGroup'],
+      author: String(row.author),
+      content: parseJson<JSONContent>(row.content_json, FALLBACK_DOC),
+      comments: parseJson<PageDocument['comments']>(row.comments_json, []),
+    },
+  });
+}
+
 export async function PATCH(
   req: NextRequest,
   context: { params: Promise<{ id: string }> }
@@ -28,12 +75,9 @@ export async function PATCH(
   if (!auth.ok) return auth.response;
 
   const { id } = await context.params;
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
-  }
+  const bodyResult = await readJsonBodyWithLimit(req);
+  if (!bodyResult.ok) return bodyResult.response;
+  const body = bodyResult.data;
 
   const parsed = patchPageSchema.safeParse(body);
   if (!parsed.success) {
@@ -72,12 +116,7 @@ export async function PATCH(
   }
 
   if (data.commentBody) {
-    const comments = JSON.parse(String(pageRow.comments_json)) as {
-      id: string;
-      author: string;
-      body: string;
-      createdAt: string;
-    }[];
+    const comments = parseJson<PageDocument['comments']>(pageRow.comments_json, []);
     const newComment = {
       id: `c-${crypto.randomUUID().slice(0, 8)}`,
       author: String(userRow.name),

@@ -5,11 +5,20 @@ import { z } from 'zod';
 import { SEED_TEMPLATES } from '@/data/seed';
 import { createTemplateSchema } from '@/lib/validations';
 import { requireAuth } from '@/lib/server/auth';
-import { appendActivity, extractPreviewText, sanitizeTipTapContent } from '@/lib/server/db';
+import {
+  appendActivity,
+  extractPreviewText,
+  parseJson,
+  sanitizeTipTapContent,
+  withTransaction,
+} from '@/lib/server/db';
+import { readJsonBodyWithLimit } from '@/lib/server/request';
+
+const FALLBACK_DOC: JSONContent = { type: 'doc', content: [] };
 
 const createCustomPayload = createTemplateSchema.extend({
   action: z.literal('create').default('create'),
-  id: z.string().optional(),
+  id: z.string().regex(/^[a-zA-Z0-9_-]{3,64}$/).optional(),
   content: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -19,7 +28,7 @@ const useTemplatePayload = z.object({
   titleOverride: z.string().trim().max(120).optional(),
   notebookId: z.string().optional(),
   folderId: z.string().nullable().optional(),
-  pageId: z.string().optional(),
+  pageId: z.string().regex(/^[a-zA-Z0-9_-]{3,64}$/).optional(),
 });
 
 const toggleFavPayload = z.object({
@@ -30,12 +39,12 @@ export async function POST(req: NextRequest) {
   const auth = requireAuth(req);
   if (!auth.ok) return auth.response;
 
-  let body: Record<string, unknown>;
-  try {
-    body = (await req.json()) as Record<string, unknown>;
-  } catch {
+  const bodyResult = await readJsonBodyWithLimit(req);
+  if (!bodyResult.ok) return bodyResult.response;
+  if (!bodyResult.data || typeof bodyResult.data !== 'object' || Array.isArray(bodyResult.data)) {
     return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
   }
+  const body = bodyResult.data as Record<string, unknown>;
 
   const { db, workspaceId, userRow } = auth.ctx;
 
@@ -59,7 +68,7 @@ export async function POST(req: NextRequest) {
     const sourceDescription = builtIn ? builtIn.description : String(customRow!.description);
     const sourceContent = builtIn
       ? builtIn.content
-      : (JSON.parse(String(customRow!.content_json)) as JSONContent);
+      : parseJson<JSONContent>(customRow!.content_json, FALLBACK_DOC);
 
     const nb = parsed.data.notebookId
       ? db
@@ -79,52 +88,54 @@ export async function POST(req: NextRequest) {
           .get(parsed.data.folderId, workspaceId)
       : null;
 
-    const id = parsed.data.pageId || `p-${crypto.randomUUID().slice(0, 10)}`;
+    const id = parsed.data.pageId || `p-${crypto.randomUUID()}`;
     const title = parsed.data.titleOverride?.trim() || sourceName;
     const sanitized = sanitizeTipTapContent(sourceContent);
     const preview = extractPreviewText(sanitized);
     const author = String(userRow.name);
 
-    db.prepare(`
-      INSERT INTO pages (
-        id, workspace_id, notebook_id, folder_id, title, subtitle, preview,
-        notebook_name, folder_name, tags_json, page_type, favorite,
-        edited_label, edited_order, created_at, created_order,
-        last_opened_label, recent_group, author, content_json, comments_json, updated_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `).run(
-      id,
-      workspaceId,
-      String(nb.id),
-      folder ? String(folder.id) : null,
-      title,
-      sourceDescription,
-      preview,
-      String(nb.name),
-      folder ? String(folder.name) : 'General',
-      JSON.stringify([sourceCategory]),
-      'Notes',
-      0,
-      'Just now',
-      0,
-      'Today',
-      0,
-      'Just now',
-      'Today',
-      author,
-      JSON.stringify(sanitized),
-      '[]',
-      Date.now()
-    );
-
-    if (customRow) {
-      db.prepare('UPDATE custom_templates SET uses = uses + 1 WHERE id = ? AND workspace_id = ?').run(
-        String(customRow.id),
-        workspaceId
+    withTransaction(db, () => {
+      db.prepare(`
+        INSERT INTO pages (
+          id, workspace_id, notebook_id, folder_id, title, subtitle, preview,
+          notebook_name, folder_name, tags_json, page_type, favorite,
+          edited_label, edited_order, created_at, created_order,
+          last_opened_label, recent_group, author, content_json, comments_json, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        id,
+        workspaceId,
+        String(nb.id),
+        folder ? String(folder.id) : null,
+        title,
+        sourceDescription,
+        preview,
+        String(nb.name),
+        folder ? String(folder.name) : 'General',
+        JSON.stringify([sourceCategory]),
+        'Notes',
+        0,
+        'Just now',
+        0,
+        'Today',
+        0,
+        'Just now',
+        'Today',
+        author,
+        JSON.stringify(sanitized),
+        '[]',
+        Date.now()
       );
-    }
 
-    appendActivity(db, workspaceId, 'Created page from template', title, String(nb.id));
+      if (customRow) {
+        db.prepare('UPDATE custom_templates SET uses = uses + 1 WHERE id = ? AND workspace_id = ?').run(
+          String(customRow.id),
+          workspaceId
+        );
+      }
+
+      appendActivity(db, workspaceId, 'Created page from template', title, String(nb.id));
+    });
 
     return NextResponse.json(
       {
