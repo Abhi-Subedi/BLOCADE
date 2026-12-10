@@ -1,10 +1,25 @@
 import crypto from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
-import { paymentCardSchema } from '@/lib/validations';
 import { requireAuth } from '@/lib/server/auth';
-import { appendActivity } from '@/lib/server/db';
-import { getLaunchCapabilities } from '@/lib/server/mailer';
+import { getStripeCustomerId } from '@/lib/server/billing-store';
+import { appendActivity, withTransaction } from '@/lib/server/db';
+import { isDemoBillingMode } from '@/lib/server/env';
+import { logEvent } from '@/lib/server/logger';
+import {
+  createStripeCheckoutSession,
+  createStripePortalSession,
+  getStripePriceId,
+  isStripeConfigured,
+  type BillingCycle,
+  type PaidPlan,
+} from '@/lib/server/stripe';
+
+/** Server-side demo invoice prices (cents) — display only, never used for Stripe. */
+const DEMO_PRICE_CENTS: Record<PaidPlan, Record<BillingCycle, number>> = {
+  Pro: { monthly: 1500, yearly: 14400 },
+  Team: { monthly: 2900, yearly: 28800 },
+};
 
 const billingPostSchema = z.discriminatedUnion('action', [
   z.object({
@@ -18,21 +33,14 @@ const billingPostSchema = z.discriminatedUnion('action', [
     role: z.enum(['Admin', 'Editor', 'Commenter', 'Viewer']),
   }),
   z.object({
-    action: z.literal('add-card'),
-    cardholder: z.string().trim().min(2),
-    cardNumber: z.string().trim(),
-    expiry: z.string().trim(),
-    cvc: z.string().trim(),
-  }),
-  z.object({
     action: z.literal('demo-checkout'),
     plan: z.enum(['Pro', 'Team']),
     billingCycle: z.enum(['monthly', 'yearly']),
-    paymentMethodId: z.string().optional(),
-    cardholder: z.string().trim().optional(),
-    cardNumber: z.string().trim().optional(),
-    expiry: z.string().trim().optional(),
-    cvc: z.string().trim().optional(),
+    // Only an existing, tokenized payment-method id may be referenced. No PAN/CVC.
+    paymentMethodId: z.string().min(1).optional(),
+  }),
+  z.object({
+    action: z.literal('create-portal-session'),
   }),
 ]);
 
@@ -57,6 +65,39 @@ const billingDeleteSchema = z.object({
   id: z.string().min(1),
 });
 
+interface PaymentMethodView {
+  id: string;
+  brand: string;
+  last4: string;
+  expiry: string;
+  isDefault: boolean;
+  cardholder: string;
+}
+
+function formatUsd(cents: number): string {
+  const safe = Number.isFinite(cents) ? Math.max(0, Math.trunc(cents)) : 0;
+  return `$${(safe / 100).toFixed(2)}`;
+}
+
+function resolveBaseUrl(req: NextRequest): string {
+  const configured = process.env.APP_URL?.trim();
+  if (configured && configured !== 'MY_APP_URL') return configured.replace(/\/+$/, '');
+  const origin = req.headers.get('origin');
+  if (origin) return origin.replace(/\/+$/, '');
+  return 'http://localhost:3000';
+}
+
+function toPaymentMethodView(row: Record<string, unknown>): PaymentMethodView {
+  return {
+    id: String(row.id),
+    brand: String(row.brand),
+    last4: String(row.last4),
+    expiry: String(row.expiry),
+    isDefault: Number(row.is_default) === 1,
+    cardholder: String(row.cardholder),
+  };
+}
+
 export async function POST(req: NextRequest) {
   const auth = requireAuth(req);
   if (!auth.ok) return auth.response;
@@ -66,6 +107,19 @@ export async function POST(req: NextRequest) {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON request body.' }, { status: 400 });
+  }
+
+  const rawAction =
+    typeof body === 'object' && body !== null && 'action' in body
+      ? (body as { action?: unknown }).action
+      : undefined;
+
+  // Raw card data is no longer accepted anywhere. Existing clients get a clear signal.
+  if (rawAction === 'add-card') {
+    return NextResponse.json(
+      { error: 'Raw card data is not accepted. Use Stripe Elements to collect card details.' },
+      { status: 410 }
+    );
   }
 
   const parsed = billingPostSchema.safeParse(body);
@@ -78,87 +132,80 @@ export async function POST(req: NextRequest) {
 
   const { db, userId, workspaceId } = auth.ctx;
   const data = parsed.data;
+  const demoBilling = isDemoBillingMode();
 
   if (data.action === 'select-plan') {
-    const { stripeConfigured, appUrl } = getLaunchCapabilities();
+    if (data.plan === 'Free') {
+      // Safe downgrade is always allowed, even without Stripe.
+      db.prepare('UPDATE workspaces SET plan = ?, updated_at = ? WHERE id = ?').run(
+        'Free',
+        new Date().toISOString(),
+        workspaceId
+      );
+      db.prepare('UPDATE users SET plan_label = ? WHERE id = ?').run('Free Workspace', userId);
+      return NextResponse.json({ ok: true, mode: 'local', plan: 'Free' });
+    }
 
-    // If STRIPE_SECRET_KEY is configured and user selects a paid tier, create a live Stripe Checkout Session
-    if (stripeConfigured && data.plan !== 'Free') {
-      const secret = process.env.STRIPE_SECRET_KEY!.trim();
-      const cycle = data.billingCycle ?? 'monthly';
-      const unitAmount =
-        data.plan === 'Pro'
-          ? cycle === 'yearly'
-            ? 1200
-            : 1500
-          : cycle === 'yearly'
-            ? 2400
-            : 2900;
+    const plan: PaidPlan = data.plan;
+    const billingCycle: BillingCycle = data.billingCycle ?? 'monthly';
 
-      const baseUrl =
-        appUrl || req.headers.get('origin') || 'http://localhost:3000';
+    if (isStripeConfigured()) {
+      const priceId = getStripePriceId(plan, billingCycle);
+      if (!priceId) {
+        return NextResponse.json(
+          { error: 'Billing price is not configured for this plan.' },
+          { status: 503 }
+        );
+      }
 
-      const params = new URLSearchParams();
-      params.set('mode', 'subscription');
-      params.set('success_url', `${baseUrl}/billing?checkout=success&plan=${data.plan}`);
-      params.set('cancel_url', `${baseUrl}/billing?checkout=cancelled`);
-      params.set('client_reference_id', workspaceId);
-      params.set('metadata[workspaceId]', workspaceId);
-      params.set('metadata[plan]', data.plan);
-      params.set('line_items[0][quantity]', '1');
-      params.set('line_items[0][price_data][currency]', 'usd');
-      params.set('line_items[0][price_data][unit_amount]', String(unitAmount));
-      params.set('line_items[0][price_data][recurring][interval]', cycle === 'yearly' ? 'year' : 'month');
-      params.set('line_items[0][price_data][product_data][name]', `Blocera ${data.plan} Plan`);
-
-      const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${secret}`,
-          'Content-Type': 'application/x-www-form-urlencoded',
-        },
-        body: params.toString(),
+      const result = await createStripeCheckoutSession({
+        workspaceId,
+        plan,
+        billingCycle,
+        priceId,
+        baseUrl: resolveBaseUrl(req),
       });
 
-      const stripeJson = (await stripeRes.json()) as { url?: string; error?: { message?: string } };
-      if (!stripeRes.ok || !stripeJson.url) {
+      if (!result.ok || !result.data) {
+        logEvent('warn', 'stripe_checkout_session_failed', {
+          workspaceId,
+          status: result.status,
+        });
         return NextResponse.json(
-          { error: stripeJson.error?.message || 'Unable to initiate Stripe Checkout session.' },
-          { status: 502 }
+          { error: result.error || 'Unable to initiate Stripe Checkout session.' },
+          { status: result.status }
         );
       }
 
       return NextResponse.json({
         ok: true,
         mode: 'stripe-checkout',
-        checkoutUrl: stripeJson.url,
+        checkoutUrl: result.data.url,
       });
     }
 
-    // Local plan persistence when Stripe is not configured yet
-    db.prepare('UPDATE workspaces SET plan = ?, updated_at = ? WHERE id = ?').run(
-      data.plan,
-      new Date().toISOString(),
-      workspaceId
-    );
-    db.prepare('UPDATE users SET plan_label = ? WHERE id = ?').run(
-      `${data.plan} Workspace`,
-      userId
-    );
+    // Local plan persistence is a demo-only convenience.
+    if (demoBilling) {
+      db.prepare('UPDATE workspaces SET plan = ?, updated_at = ? WHERE id = ?').run(
+        plan,
+        new Date().toISOString(),
+        workspaceId
+      );
+      db.prepare('UPDATE users SET plan_label = ? WHERE id = ?').run(`${plan} Workspace`, userId);
+      return NextResponse.json({ ok: true, mode: 'local', plan });
+    }
 
-    return NextResponse.json({
-      ok: true,
-      mode: 'local',
-      plan: data.plan,
-    });
+    return NextResponse.json({ error: 'Billing is not configured.' }, { status: 503 });
   }
 
   if (data.action === 'invite-member') {
+    // Cosmetic invitation only: it must never grant workspace access.
+    const email = data.email.trim().toLowerCase();
     const id = `tm-${crypto.randomUUID().slice(0, 10)}`;
-    const name = data.email.split('@')[0] || 'Teammate';
+    const name = email.split('@')[0] || 'Teammate';
     db.prepare(
       'INSERT INTO team_members (id, workspace_id, name, email, role, status) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(id, workspaceId, name, data.email.toLowerCase(), data.role, 'Pending');
+    ).run(id, workspaceId, name, email, data.role, 'Pending');
 
     return NextResponse.json(
       {
@@ -166,7 +213,7 @@ export async function POST(req: NextRequest) {
         member: {
           id,
           name,
-          email: data.email.toLowerCase(),
+          email,
           role: data.role,
           status: 'Pending',
         },
@@ -175,129 +222,70 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  if (data.action === 'add-card') {
-    const check = paymentCardSchema.safeParse(data);
-    if (!check.success) {
-      return NextResponse.json(
-        { error: check.error.issues[0]?.message ?? 'Invalid payment card fields.' },
-        { status: 400 }
-      );
+  if (data.action === 'demo-checkout') {
+    if (!demoBilling) {
+      return NextResponse.json({ error: 'Not found.' }, { status: 404 });
     }
 
-    // Security safeguard: strip PAN & CVC immediately; store ONLY tokenized last4/brand/expiry
-    const digits = check.data.cardNumber.replace(/\s+/g, '');
-    const last4 = digits.slice(-4);
-    const brand = digits.startsWith('5') ? 'Mastercard' : 'Visa';
+    const plan: PaidPlan = data.plan;
+    const billingCycle: BillingCycle = data.billingCycle;
 
-    const existingCountRow = db
-      .prepare('SELECT COUNT(*) AS count FROM payment_methods WHERE workspace_id = ?')
-      .get(workspaceId);
-    const isDefault = Number(existingCountRow?.count ?? 0) === 0;
-    const id = `pm-${crypto.randomUUID().slice(0, 10)}`;
+    // Optionally reference an existing stored payment method; never create one from card data.
+    let savedMethod: PaymentMethodView | undefined;
+    const paymentMethodId = data.paymentMethodId;
+    if (paymentMethodId) {
+      const row = db
+        .prepare(
+          'SELECT id, brand, last4, expiry, is_default, cardholder FROM payment_methods WHERE id = ? AND workspace_id = ?'
+        )
+        .get(paymentMethodId, workspaceId);
 
-    db.prepare(
-      'INSERT INTO payment_methods (id, workspace_id, brand, last4, expiry, is_default, cardholder) VALUES (?, ?, ?, ?, ?, ?, ?)'
-    ).run(id, workspaceId, brand, last4, check.data.expiry, isDefault ? 1 : 0, check.data.cardholder);
-
-    return NextResponse.json(
-      {
-        ok: true,
-        paymentMethod: {
-          id,
-          brand,
-          last4,
-          expiry: check.data.expiry,
-          isDefault,
-          cardholder: check.data.cardholder,
-        },
-      },
-      { status: 201 }
-    );
-  }
-
-  if (data.action === 'demo-checkout') {
-    let savedMethod:
-      | {
-          id: string;
-          brand: string;
-          last4: string;
-          expiry: string;
-          isDefault: boolean;
-          cardholder: string;
-        }
-      | undefined;
-
-    if (data.cardNumber && data.cardNumber.trim().length > 0) {
-      const cardCheck = paymentCardSchema.safeParse({
-        cardholder: data.cardholder ?? '',
-        cardNumber: data.cardNumber ?? '',
-        expiry: data.expiry ?? '',
-        cvc: data.cvc ?? '',
-      });
-      if (!cardCheck.success) {
-        return NextResponse.json(
-          { error: cardCheck.error.issues[0]?.message ?? 'Invalid demo card details.' },
-          { status: 400 }
-        );
+      if (!row) {
+        return NextResponse.json({ error: 'Payment method not found.' }, { status: 400 });
       }
 
-      // Security safeguard: strip PAN & CVC immediately; persist ONLY tokenized last4/brand/expiry
-      const digits = cardCheck.data.cardNumber.replace(/\s+/g, '');
-      const last4 = digits.slice(-4);
-      const brand = digits.startsWith('5') ? 'Mastercard' : 'Visa';
+      withTransaction(db, () => {
+        db.prepare('UPDATE payment_methods SET is_default = 0 WHERE workspace_id = ?').run(
+          workspaceId
+        );
+        db.prepare(
+          'UPDATE payment_methods SET is_default = 1 WHERE id = ? AND workspace_id = ?'
+        ).run(paymentMethodId, workspaceId);
+      });
 
-      db.prepare('UPDATE payment_methods SET is_default = 0 WHERE workspace_id = ?').run(workspaceId);
-      const pmId = `pm-${crypto.randomUUID().slice(0, 10)}`;
-      db.prepare(
-        'INSERT INTO payment_methods (id, workspace_id, brand, last4, expiry, is_default, cardholder) VALUES (?, ?, ?, ?, ?, 1, ?)'
-      ).run(pmId, workspaceId, brand, last4, cardCheck.data.expiry, cardCheck.data.cardholder);
-
-      savedMethod = {
-        id: pmId,
-        brand,
-        last4,
-        expiry: cardCheck.data.expiry,
-        isDefault: true,
-        cardholder: cardCheck.data.cardholder,
-      };
+      savedMethod = { ...toPaymentMethodView(row), isDefault: true };
     }
 
-    const monthlyPrice =
-      data.plan === 'Pro'
-        ? data.billingCycle === 'yearly'
-          ? 144
-          : 15
-        : data.billingCycle === 'yearly'
-          ? 288
-          : 29;
-    const amountLabel = `$${monthlyPrice}.00`;
+    const amountLabel = formatUsd(DEMO_PRICE_CENTS[plan][billingCycle]);
     const dateLabel = new Date().toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
     });
     const invoiceId = `INV-DEMO-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-    const invoiceDesc = `Blocera ${data.plan} Plan (${data.billingCycle} · Demo Checkout)`;
+    const invoiceDesc = `Blocera ${plan} Plan (${billingCycle} · Demo Checkout)`;
 
-    db.prepare(
-      'UPDATE workspaces SET plan = ?, billing_cycle = ?, updated_at = ? WHERE id = ?'
-    ).run(data.plan, data.billingCycle, new Date().toISOString(), workspaceId);
-    db.prepare('UPDATE users SET plan_label = ? WHERE id = ?').run(
-      `${data.plan} Workspace`,
-      userId
-    );
-    db.prepare(
-      'INSERT INTO invoices (id, workspace_id, date, description, amount, status) VALUES (?, ?, ?, ?, ?, ?)'
-    ).run(invoiceId, workspaceId, dateLabel, invoiceDesc, amountLabel, 'Paid');
+    withTransaction(db, () => {
+      db.prepare('UPDATE workspaces SET plan = ?, billing_cycle = ?, updated_at = ? WHERE id = ?').run(
+        plan,
+        billingCycle,
+        new Date().toISOString(),
+        workspaceId
+      );
+      db.prepare('UPDATE users SET plan_label = ? WHERE id = ?').run(`${plan} Workspace`, userId);
+      db.prepare(
+        'INSERT INTO invoices (id, workspace_id, date, description, amount, status) VALUES (?, ?, ?, ?, ?, ?)'
+      ).run(invoiceId, workspaceId, dateLabel, invoiceDesc, amountLabel, 'Paid');
+    });
 
-    appendActivity(db, workspaceId, 'Completed demo billing upgrade to', `${data.plan} Plan`);
+    appendActivity(db, workspaceId, 'Completed demo billing upgrade to', `${plan} Plan`);
 
     return NextResponse.json(
       {
         ok: true,
         mode: 'demo-checkout',
-        plan: data.plan,
-        billingCycle: data.billingCycle,
+        plan,
+        billingCycle,
         paymentMethod: savedMethod,
         invoice: {
           id: invoiceId,
@@ -309,6 +297,42 @@ export async function POST(req: NextRequest) {
       },
       { status: 201 }
     );
+  }
+
+  if (data.action === 'create-portal-session') {
+    if (!isStripeConfigured()) {
+      return NextResponse.json({ error: 'Billing is not configured.' }, { status: 503 });
+    }
+
+    const customerId = getStripeCustomerId(db, workspaceId);
+    if (!customerId) {
+      return NextResponse.json(
+        { error: 'No Stripe customer is associated with this workspace yet.' },
+        { status: 400 }
+      );
+    }
+
+    const result = await createStripePortalSession({
+      customerId,
+      returnUrl: `${resolveBaseUrl(req)}/billing`,
+    });
+
+    if (!result.ok || !result.data) {
+      logEvent('warn', 'stripe_portal_session_failed', {
+        workspaceId,
+        status: result.status,
+      });
+      return NextResponse.json(
+        { error: result.error || 'Unable to open the Stripe billing portal.' },
+        { status: result.status }
+      );
+    }
+
+    return NextResponse.json({
+      ok: true,
+      mode: 'stripe-portal',
+      portalUrl: result.data.url,
+    });
   }
 
   return NextResponse.json({ error: 'Unsupported billing action.' }, { status: 400 });
@@ -343,21 +367,54 @@ export async function PATCH(req: NextRequest) {
   }
 
   if (data.action === 'update-member-role') {
+    const member = db
+      .prepare('SELECT role FROM team_members WHERE id = ? AND workspace_id = ?')
+      .get(data.id, workspaceId);
+
+    if (!member) {
+      return NextResponse.json({ error: 'Member not found.' }, { status: 404 });
+    }
+    if (String(member.role) === 'Owner') {
+      return NextResponse.json(
+        { error: 'The workspace owner cannot be modified.' },
+        { status: 400 }
+      );
+    }
+    if (data.role === 'Owner') {
+      return NextResponse.json(
+        { error: 'Ownership cannot be assigned through this action.' },
+        { status: 400 }
+      );
+    }
+
     const res = db
-      .prepare('UPDATE team_members SET role = ? WHERE id = ? AND workspace_id = ? AND role != ?')
-      .run(data.role, data.id, workspaceId, 'Owner');
+      .prepare('UPDATE team_members SET role = ? WHERE id = ? AND workspace_id = ?')
+      .run(data.role, data.id, workspaceId);
+
     if (Number(res.changes) === 0) {
-      return NextResponse.json({ error: 'Member not found or cannot change Owner.' }, { status: 404 });
+      return NextResponse.json({ error: 'Member not found.' }, { status: 404 });
     }
     return NextResponse.json({ ok: true });
   }
 
   if (data.action === 'set-default-card') {
-    db.prepare('UPDATE payment_methods SET is_default = 0 WHERE workspace_id = ?').run(workspaceId);
-    db.prepare('UPDATE payment_methods SET is_default = 1 WHERE id = ? AND workspace_id = ?').run(
-      data.id,
-      workspaceId
-    );
+    const row = db
+      .prepare('SELECT id FROM payment_methods WHERE id = ? AND workspace_id = ?')
+      .get(data.id, workspaceId);
+
+    if (!row) {
+      return NextResponse.json({ error: 'Payment method not found.' }, { status: 404 });
+    }
+
+    withTransaction(db, () => {
+      db.prepare('UPDATE payment_methods SET is_default = 0 WHERE workspace_id = ?').run(
+        workspaceId
+      );
+      db.prepare(
+        'UPDATE payment_methods SET is_default = 1 WHERE id = ? AND workspace_id = ?'
+      ).run(data.id, workspaceId);
+    });
+
     return NextResponse.json({ ok: true });
   }
 
@@ -381,18 +438,53 @@ export async function DELETE(req: NextRequest) {
   }
 
   const { db, workspaceId } = auth.ctx;
+
   if (parsed.data.kind === 'member') {
-    db.prepare('DELETE FROM team_members WHERE id = ? AND workspace_id = ? AND role != ?').run(
+    const member = db
+      .prepare('SELECT role FROM team_members WHERE id = ? AND workspace_id = ?')
+      .get(parsed.data.id, workspaceId);
+
+    if (!member) {
+      return NextResponse.json({ error: 'Member not found.' }, { status: 404 });
+    }
+    if (String(member.role) === 'Owner') {
+      return NextResponse.json(
+        { error: 'The workspace owner cannot be removed.' },
+        { status: 400 }
+      );
+    }
+
+    db.prepare('DELETE FROM team_members WHERE id = ? AND workspace_id = ?').run(
       parsed.data.id,
-      workspaceId,
-      'Owner'
+      workspaceId
     );
-  } else {
+    return NextResponse.json({ ok: true });
+  }
+
+  const card = db
+    .prepare('SELECT id, is_default FROM payment_methods WHERE id = ? AND workspace_id = ?')
+    .get(parsed.data.id, workspaceId);
+
+  if (!card) {
+    return NextResponse.json({ error: 'Payment method not found.' }, { status: 404 });
+  }
+
+  withTransaction(db, () => {
     db.prepare('DELETE FROM payment_methods WHERE id = ? AND workspace_id = ?').run(
       parsed.data.id,
       workspaceId
     );
-  }
+    if (Number(card.is_default) === 1) {
+      const remaining = db
+        .prepare('SELECT id FROM payment_methods WHERE workspace_id = ? ORDER BY rowid ASC LIMIT 1')
+        .get(workspaceId);
+      if (remaining) {
+        db.prepare(
+          'UPDATE payment_methods SET is_default = 1 WHERE id = ? AND workspace_id = ?'
+        ).run(String(remaining.id), workspaceId);
+      }
+    }
+  });
 
   return NextResponse.json({ ok: true });
 }
