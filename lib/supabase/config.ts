@@ -1,24 +1,25 @@
-import clientConfigJson from '@/supabase/client-config.json';
-
 export interface SupabasePublicConfig {
   url: string;
   publishableKey: string;
 }
 
+/**
+ * Reads Supabase public configuration from environment variables only.
+ * There is intentionally no filesystem/config-file fallback: with no env,
+ * the app runs in local mode and never contacts Supabase (SEC-006).
+ */
 export function getSupabasePublicConfig(): SupabasePublicConfig {
-  const envUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  const envKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim();
-
-  const url = (envUrl && !envUrl.includes('MY_') ? envUrl : clientConfigJson.url).replace(/\/+$/, '');
-  const publishableKey = envKey && !envKey.includes('MY_') ? envKey : clientConfigJson.publishableKey;
-
-  return {
-    url,
-    publishableKey,
-  };
+  const url = (process.env.NEXT_PUBLIC_SUPABASE_URL ?? '').trim();
+  const publishableKey = (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '').trim();
+  return { url, publishableKey };
 }
 
 export function isSupabaseConfigured(): boolean {
   const { url, publishableKey } = getSupabasePublicConfig();
-  return url.startsWith('https://') && publishableKey.length > 0;
+  return (
+    url.startsWith('https://') &&
+    publishableKey.length > 0 &&
+    !url.includes('MY_') &&
+    !publishableKey.includes('MY_')
+  );
 }
