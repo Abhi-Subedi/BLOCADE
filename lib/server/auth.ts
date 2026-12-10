@@ -2,19 +2,60 @@ import crypto from 'node:crypto';
 import type { DatabaseSync } from 'node:sqlite';
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/server/db';
+import { assertServerConfig, isProduction } from '@/lib/server/env';
 
 export const SESSION_COOKIE_NAME = 'blocera_session';
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 14; // 14 days
+export const SESSION_COOKIE_MAX_AGE_SECONDS = 60 * 60 * 24 * 14; // 14 days
+const SESSION_TTL_MS = SESSION_COOKIE_MAX_AGE_SECONDS * 1000;
+const MIN_AUTH_SECRET_LENGTH = 32;
+
+// Cookie attributes used by the session cookie. `Secure` is only added in
+// production so local HTTP development and tests keep working (SEC-008).
+export const SESSION_COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: 'lax' as const,
+  path: '/',
+  secure: isProduction(),
+} as const;
 
 declare global {
   var __bloceraEphemeralSecret: Buffer | undefined;
+  var __bloceraLastAuthPruneAt: number | undefined;
+}
+
+const AUTH_PRUNE_INTERVAL_MS = 5 * 60 * 1000;
+
+function getPreviousSessionSecret(): Buffer | null {
+  const configured = process.env.AUTH_SECRET_PREVIOUS?.trim();
+  if (!configured) return null;
+  if (isProduction() && configured.length < MIN_AUTH_SECRET_LENGTH) {
+    return null;
+  }
+  return crypto.createHash('sha256').update(configured).digest();
 }
 
 function getSessionSecret(): Buffer {
+  // Lazy production configuration check (never at module top level).
+  assertServerConfig();
+
   const configured = process.env.AUTH_SECRET?.trim();
-  if (configured && configured.length >= 16) {
+  if (configured) {
+    if (isProduction() && configured.length < MIN_AUTH_SECRET_LENGTH) {
+      throw new Error(
+        `AUTH_SECRET must be at least ${MIN_AUTH_SECRET_LENGTH} characters in production.`
+      );
+    }
     return crypto.createHash('sha256').update(configured).digest();
   }
+
+  if (isProduction()) {
+    throw new Error(
+      'AUTH_SECRET is required in production to create or verify sessions.'
+    );
+  }
+
+  // Development/test only: keep an ephemeral secret so sessions work locally
+  // even when AUTH_SECRET is unset.
   if (!globalThis.__bloceraEphemeralSecret) {
     globalThis.__bloceraEphemeralSecret = crypto.randomBytes(32);
   }
@@ -50,6 +91,17 @@ function signSessionId(sessionId: string): string {
   return `${sessionId}.${sig}`;
 }
 
+function verifySignatureWithSecret(sessionId: string, sig: string, secret: Buffer): boolean {
+  const expectedSig = crypto
+    .createHmac('sha256', secret)
+    .update(sessionId)
+    .digest('base64url');
+
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
 function verifySignedSessionToken(token: string): string | null {
   const dotIdx = token.indexOf('.');
   if (dotIdx <= 0) return null;
@@ -57,23 +109,37 @@ function verifySignedSessionToken(token: string): string | null {
   const sig = token.slice(dotIdx + 1);
   if (!sessionId || !sig) return null;
 
-  const expectedSig = crypto
-    .createHmac('sha256', getSessionSecret())
-    .update(sessionId)
-    .digest('base64url');
-
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expectedSig);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
-    return null;
+  if (verifySignatureWithSecret(sessionId, sig, getSessionSecret())) {
+    return sessionId;
   }
-  return sessionId;
+
+  const previous = getPreviousSessionSecret();
+  if (previous && verifySignatureWithSecret(sessionId, sig, previous)) {
+    return sessionId;
+  }
+
+  return null;
+}
+
+export function pruneExpiredAuthRecords(db: DatabaseSync, force = false): void {
+  const now = Date.now();
+  const lastPrune = globalThis.__bloceraLastAuthPruneAt ?? 0;
+  if (!force && now - lastPrune < AUTH_PRUNE_INTERVAL_MS) return;
+  globalThis.__bloceraLastAuthPruneAt = now;
+
+  try {
+    db.prepare('DELETE FROM sessions WHERE expires_at < ?').run(now);
+    db.prepare('DELETE FROM auth_tokens WHERE expires_at < ? OR used_at IS NOT NULL').run(now);
+  } catch {
+    // Best-effort cleanup; never break session issuance.
+  }
 }
 
 export function createSession(
   db: DatabaseSync,
   userId: string
 ): { signedToken: string; sessionId: string; expiresAt: number } {
+  pruneExpiredAuthRecords(db);
   const sessionId = crypto.randomBytes(24).toString('hex');
   const now = Date.now();
   const expiresAt = now + SESSION_TTL_MS;
@@ -89,12 +155,29 @@ export function createSession(
   };
 }
 
-export function buildSessionCookieHeader(signedToken: string, maxAgeSeconds = 60 * 60 * 24 * 14): string {
-  return `${SESSION_COOKIE_NAME}=${encodeURIComponent(signedToken)}; Path=/; Max-Age=${maxAgeSeconds}; HttpOnly; Secure; SameSite=None; Partitioned`;
+export function buildSessionCookieHeader(
+  signedToken: string,
+  maxAgeSeconds = SESSION_COOKIE_MAX_AGE_SECONDS
+): string {
+  return serializeSessionCookie(signedToken, maxAgeSeconds);
 }
 
 export function buildClearSessionCookieHeader(): string {
-  return `${SESSION_COOKIE_NAME}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=None; Partitioned`;
+  return serializeSessionCookie('', 0);
+}
+
+function serializeSessionCookie(value: string, maxAgeSeconds: number): string {
+  const parts = [
+    `${SESSION_COOKIE_NAME}=${encodeURIComponent(value)}`,
+    `Path=${SESSION_COOKIE_OPTIONS.path}`,
+    `Max-Age=${maxAgeSeconds}`,
+    'HttpOnly',
+    'SameSite=Lax',
+  ];
+  if (SESSION_COOKIE_OPTIONS.secure) {
+    parts.push('Secure');
+  }
+  return parts.join('; ');
 }
 
 export interface AuthContext {
@@ -114,7 +197,12 @@ function extractRawToken(req: NextRequest): { token: string | null; viaCookie: b
 
   const cookieVal = req.cookies.get(SESSION_COOKIE_NAME)?.value;
   if (cookieVal) {
-    return { token: decodeURIComponent(cookieVal), viaCookie: true };
+    try {
+      return { token: decodeURIComponent(cookieVal), viaCookie: true };
+    } catch {
+      // Malformed percent-encoding must never turn protected routes into 500s.
+      return { token: null, viaCookie: true };
+    }
   }
 
   return { token: null, viaCookie: false };
@@ -132,21 +220,23 @@ export function isCsrfValid(req: NextRequest): boolean {
     return true;
   }
 
-  // Custom header check (cannot be sent cross-origin without explicit CORS preflight)
-  if (req.headers.get('x-requested-with') === 'XMLHttpRequest') {
-    return true;
-  }
-
-  // Origin / Host match check
+  // Origin is authoritative when present: a cross-origin Origin always fails,
+  // even if a custom header was (incorrectly) attached.
   const origin = req.headers.get('origin');
   const host = req.headers.get('x-forwarded-host') || req.headers.get('host');
-  if (origin && host) {
+  if (origin) {
+    if (!host) return false;
     try {
-      const originHost = new URL(origin).host;
-      if (originHost === host) return true;
+      if (new URL(origin).host !== host) return false;
     } catch {
       return false;
     }
+    return true;
+  }
+
+  // Custom header check (cannot be sent cross-origin without explicit CORS preflight)
+  if (req.headers.get('x-requested-with') === 'XMLHttpRequest') {
+    return true;
   }
 
   return false;

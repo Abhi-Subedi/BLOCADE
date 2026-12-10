@@ -30,19 +30,24 @@ export const commentSchema = z.object({
   body: z.string().trim().min(1, 'Comment cannot be empty').max(600, 'Comment is too long'),
 });
 
+export const emailSchema = z.string().trim().email('Enter a valid email address');
+
+// Single source of truth for password strength (SEC-013).
+export const passwordSchema = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .regex(/[0-9]/, 'Include at least one number');
+
 export const signInSchema = z.object({
-  email: z.string().trim().email('Enter a valid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  email: emailSchema,
+  password: z.string().min(1, 'Password is required'),
 });
 
 export const createAccountSchema = z
   .object({
     fullName: z.string().trim().min(2, 'Full name is required'),
-    email: z.string().trim().email('Enter a valid email address'),
-    password: z
-      .string()
-      .min(8, 'Password must be at least 8 characters')
-      .regex(/[0-9]/, 'Include at least one number'),
+    email: emailSchema,
+    password: passwordSchema,
     confirmPassword: z.string(),
     acceptTerms: z.boolean().refine((val) => val, 'Please accept the terms to continue'),
   })
@@ -53,7 +58,7 @@ export const createAccountSchema = z
 
 export const resetPasswordSchema = z
   .object({
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+    password: passwordSchema,
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
@@ -71,19 +76,6 @@ export const profileSettingsSchema = z.object({
     .regex(/^[a-zA-Z0-9._-]+$/, 'Letters, numbers, dots, dashes, and underscores only'),
   email: z.string().trim().email('Enter a valid email address'),
   bio: z.string().trim().max(240, 'Bio must be 240 characters or less'),
-});
-
-export const paymentCardSchema = z.object({
-  cardholder: z.string().trim().min(2, 'Cardholder name is required'),
-  cardNumber: z
-    .string()
-    .trim()
-    .regex(/^[\d\s]{13,19}$/, 'Enter a valid 13–19 digit card number'),
-  expiry: z
-    .string()
-    .trim()
-    .regex(/^(0[1-9]|1[0-2])\/\d{2}$/, 'Use MM/YY format'),
-  cvc: z.string().trim().regex(/^\d{3,4}$/, 'Enter 3 or 4 digit CVC'),
 });
 
 export const createTemplateSchema = z.object({
