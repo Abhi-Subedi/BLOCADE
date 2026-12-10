@@ -18,8 +18,8 @@ import { POST as deleteAccountPost } from '@/app/api/auth/delete-account/route';
 import { POST as supabaseSessionPost } from '@/app/api/auth/supabase-session/route';
 import { POST as createNotebookPost } from '@/app/api/notebooks/route';
 import { POST as createFolderPost } from '@/app/api/folders/route';
-import { POST as pagesPost } from '@/app/api/pages/route';
-import { PATCH as pagePatch, DELETE as pageDelete } from '@/app/api/pages/[id]/route';
+import { GET as pagesGet, POST as pagesPost } from '@/app/api/pages/route';
+import { GET as pageGet, PATCH as pagePatch, DELETE as pageDelete } from '@/app/api/pages/[id]/route';
 import { PATCH as workspacePatch } from '@/app/api/workspace/route';
 import { POST as sharingPost } from '@/app/api/sharing/route';
 import { POST as billingPost } from '@/app/api/billing/route';
@@ -27,6 +27,8 @@ import { POST as billingPost } from '@/app/api/billing/route';
 const testDbDir = fs.mkdtempSync(path.join(os.tmpdir(), 'blocera-test-'));
 const testDbPath = path.join(testDbDir, 'blocera-test.sqlite');
 process.env.DATABASE_PATH = testDbPath;
+process.env.AUTH_PROVIDER = 'local';
+process.env.ALLOW_DEV_TOKEN_PREVIEW = '1';
 
 afterAll(() => {
   try {
@@ -139,9 +141,14 @@ describe('Server Auth, Security & SQLite Backend API', () => {
   test('full end-to-end backend lifecycle: register -> verify -> CRUD -> share -> billing -> reset password -> delete', async () => {
     const healthRes = await healthGet();
     expect(healthRes.status).toBe(200);
-    const healthJson = (await healthRes.json()) as { ok: boolean; hasUsers: boolean };
+    const healthJson = (await healthRes.json()) as {
+      ok: boolean;
+      timestamp: string;
+      hasUsers?: unknown;
+    };
     expect(healthJson.ok).toBe(true);
-    expect(healthJson.hasUsers).toBe(false);
+    expect(typeof healthJson.timestamp).toBe('string');
+    expect(healthJson.hasUsers).toBeUndefined();
 
     // 1. Register first account
     const regRes = await registerPost(
@@ -224,6 +231,23 @@ describe('Server Auth, Security & SQLite Backend API', () => {
     );
     expect(pageRes.status).toBe(201);
 
+    const listPagesRes = await pagesGet(
+      makeJsonReq('http://localhost:3000/api/pages?limit=10&offset=0', 'GET', undefined, token)
+    );
+    expect(listPagesRes.status).toBe(200);
+    const listPagesJson = (await listPagesRes.json()) as {
+      pages: { id: string }[];
+      pagination: { total: number };
+    };
+    expect(listPagesJson.pages.some((p) => p.id === 'p-qa-1')).toBe(true);
+    expect(listPagesJson.pagination.total).toBeGreaterThan(0);
+
+    const singlePageRes = await pageGet(
+      makeJsonReq('http://localhost:3000/api/pages/p-qa-1', 'GET', undefined, token),
+      { params: Promise.resolve({ id: 'p-qa-1' }) }
+    );
+    expect(singlePageRes.status).toBe(200);
+
     const patchRes = await pagePatch(
       makeJsonReq(
         'http://localhost:3000/api/pages/p-qa-1',
@@ -272,11 +296,7 @@ describe('Server Auth, Security & SQLite Backend API', () => {
         token
       )
     );
-    expect(cardRes.status).toBe(201);
-    const cardJson = (await cardRes.json()) as {
-      paymentMethod: { last4: string; brand: string };
-    };
-    expect(cardJson.paymentMethod.last4).toBe('4242');
+    expect(cardRes.status).toBe(410);
 
     const demoCheckoutRes = await billingPost(
       makeJsonReq(
@@ -391,13 +411,13 @@ describe('Server Auth, Security & SQLite Backend API', () => {
     expect(delAcctRes.status).toBe(200);
   });
 
-  test('rejects invalid Supabase session tokens and provisions Supabase-linked workspaces cleanly', async () => {
-    const badExchange = await supabaseSessionPost(
+  test('gates Supabase session route in local mode and provisions Supabase-linked workspaces cleanly', async () => {
+    const localExchange = await supabaseSessionPost(
       makeJsonReq('http://localhost:3000/api/auth/supabase-session', 'POST', {
         accessToken: 'invalid.jwt.token-value-123',
       })
     );
-    expect(badExchange.status).toBe(401);
+    expect(localExchange.status).toBe(404);
 
     const db = getDb();
     const first = ensureSupabaseUserWorkspace(db, {

@@ -6,7 +6,6 @@ import {
   createPageSchema,
   createTemplateSchema,
   inviteCollaboratorSchema,
-  paymentCardSchema,
   profileSettingsSchema,
   resetPasswordSchema,
   signInSchema,
@@ -61,7 +60,7 @@ describe('Blocera Zod Validation Schemas', () => {
     ).toBe(true);
   });
 
-  test('validates collaborator invite, profile, auth, reset, and payment card schemas', () => {
+  test('validates collaborator invite, profile, auth, and reset schemas', () => {
     expect(
       inviteCollaboratorSchema.safeParse({
         email: 'teammate@blocera.app',
@@ -97,15 +96,6 @@ describe('Blocera Zod Validation Schemas', () => {
       resetPasswordSchema.safeParse({
         password: 'StrongPassword1',
         confirmPassword: 'StrongPassword1',
-      }).success
-    ).toBe(true);
-
-    expect(
-      paymentCardSchema.safeParse({
-        cardholder: 'Abhinandan',
-        cardNumber: '4242 4242 4242 4242',
-        expiry: '08/28',
-        cvc: '123',
       }).success
     ).toBe(true);
   });
